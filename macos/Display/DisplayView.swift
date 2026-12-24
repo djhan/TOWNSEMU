@@ -24,12 +24,18 @@ final class DisplayView: NSView {
     private(set) var imageSize = CGSize.zero
     var maintainsAspectRatio = true
 
-    private var isCapturingMouse = false
-    private var isCursorVisible = true
+    /// 마우스를 창에 가두고 게스트에 전달하는 중인지 여부.
+    private(set) var isMouseCaptured = false
+    /// 캡처를 시작하려고 누른 버튼을 아직 떼지 않았는지 여부.
+    private var isCaptureClick = false
+    /// 캡처 중 게스트에 전달하는 마우스 좌표.
+    private var capturedLocation = CGPoint.zero
+    private var pressedButtons: Set<TownsMouseButton> = []
+    /// 이 시각(시스템 가동 시간) 이전의 마우스 이동은 무시한다.
+    private var ignoredMotionDeadline: TimeInterval = 0
     private var scrollRemainder: CGFloat = 0
     /// 아직 전달하지 않은 1 픽셀 미만의 마우스 이동량.
     private var mouseRemainder = CGPoint.zero
-    private let invisibleCursor = NSCursor(image: NSImage(size: NSSize(width: 1, height: 1)), hotSpot: .zero)
 
     init(virtualMachine: TownsVirtualMachine, shaders: ShaderManager) {
         guard let device = MTLCreateSystemDefaultDevice(), let commandQueue = device.makeCommandQueue() else {
@@ -315,8 +321,9 @@ final class DisplayView: NSView {
     /// 창이 포커스를 잃으면 눌린 키와 마우스 캡처를 모두 해제한다.
     func releaseInput() {
         pressedModifiers = []
+        isCaptureClick = false
+        setMouseCaptured(false)
         virtualMachine.releaseAllInput()
-        setCapturingMouse(false)
     }
 
     // MARK: - 마우스
@@ -330,20 +337,37 @@ final class DisplayView: NSView {
                        y: (point.y - imageRect.minY) * imageSize.height / imageRect.height)
     }
 
-    /// 캡처 중이면 이동량을, 아니면 게스트 화면 좌표를 전달한다.
+    /// 캡처 중인 게스트 좌표를 마우스 이동량만큼 옮긴다. 게스트 화면 밖으로는 나가지 않는다.
+    ///
+    /// - Parameter delta: 화면에서 움직인 거리(포인트). 창의 배율에 맞춰 게스트 픽셀로 바꾼다.
+    static func capturedLocation(from location: CGPoint, movedBy delta: CGPoint, imageSize: CGSize, imageRect: CGRect) -> CGPoint {
+        guard imageRect.width > 0, imageRect.height > 0 else {
+            return location
+        }
+        return CGPoint(x: min(max(location.x + delta.x * imageSize.width / imageRect.width, 0), max(imageSize.width - 1, 0)),
+                       y: min(max(location.y + delta.y * imageSize.height / imageRect.height, 0), max(imageSize.height - 1, 0)))
+    }
+
+    /// 캡처 중일 때만 마우스의 움직임을 전달한다. 설정에 따라 이동량 또는 게스트 화면 좌표를 보낸다.
     private func updateMouseLocation(with event: NSEvent) {
-        if isCapturingMouse {
-            mouseRemainder.x += event.deltaX
-            mouseRemainder.y += event.deltaY
-            let deltaX = mouseRemainder.x.rounded(.towardZero)
-            let deltaY = mouseRemainder.y.rounded(.towardZero)
-            mouseRemainder.x -= deltaX
-            mouseRemainder.y -= deltaY
-            virtualMachine.moveMouse(byDeltaX: Int(deltaX), deltaY: Int(deltaY))
+        guard isMouseCaptured, event.timestamp >= ignoredMotionDeadline else {
             return
         }
-        let point = convert(event.locationInWindow, from: nil)
-        virtualMachine.moveMouse(to: Self.guestLocation(of: point, imageSize: imageSize, imageRect: imageRect))
+        guard virtualMachine.usesDifferentialMouse else {
+            capturedLocation = Self.capturedLocation(from: capturedLocation,
+                                                     movedBy: CGPoint(x: event.deltaX, y: event.deltaY),
+                                                     imageSize: imageSize,
+                                                     imageRect: imageRect)
+            virtualMachine.moveMouse(to: capturedLocation)
+            return
+        }
+        mouseRemainder.x += event.deltaX
+        mouseRemainder.y += event.deltaY
+        let deltaX = mouseRemainder.x.rounded(.towardZero)
+        let deltaY = mouseRemainder.y.rounded(.towardZero)
+        mouseRemainder.x -= deltaX
+        mouseRemainder.y -= deltaY
+        virtualMachine.moveMouse(byDeltaX: Int(deltaX), deltaY: Int(deltaY))
     }
 
     override func mouseMoved(with event: NSEvent) { updateMouseLocation(with: event) }
@@ -351,16 +375,47 @@ final class DisplayView: NSView {
     override func rightMouseDragged(with event: NSEvent) { updateMouseLocation(with: event) }
     override func otherMouseDragged(with event: NSEvent) { updateMouseLocation(with: event) }
 
-    override func mouseDown(with event: NSEvent) { setButton(.left, pressed: true, with: event) }
-    override func mouseUp(with event: NSEvent) { setButton(.left, pressed: false, with: event) }
-    override func rightMouseDown(with event: NSEvent) { setButton(.right, pressed: true, with: event) }
-    override func rightMouseUp(with event: NSEvent) { setButton(.right, pressed: false, with: event) }
-    override func otherMouseDown(with event: NSEvent) { setButton(.middle, pressed: true, with: event) }
-    override func otherMouseUp(with event: NSEvent) { setButton(.middle, pressed: false, with: event) }
+    /// 캡처 중이 아니면 게스트에 전달하지 않고, 화면 안에서 버튼을 뗄 때 캡처를 시작한다.
+    override func mouseDown(with event: NSEvent) {
+        guard isMouseCaptured else {
+            isCaptureClick = true
+            return
+        }
+        setButton(.left, pressed: true)
+    }
 
-    private func setButton(_ button: TownsMouseButton, pressed: Bool, with event: NSEvent) {
-        if !isCapturingMouse {
-            updateMouseLocation(with: event)
+    override func mouseUp(with event: NSEvent) {
+        guard isCaptureClick else {
+            setButton(.left, pressed: false)
+            return
+        }
+        isCaptureClick = false
+        let point = convert(event.locationInWindow, from: nil)
+        guard !isMouseCaptured, virtualMachine.isRunning, window?.isKeyWindow == true, bounds.contains(point) else {
+            return
+        }
+        capturedLocation = Self.capturedLocation(from: Self.guestLocation(of: point, imageSize: imageSize, imageRect: imageRect),
+                                                 movedBy: .zero,
+                                                 imageSize: imageSize,
+                                                 imageRect: imageRect)
+        setMouseCaptured(true)
+        virtualMachine.moveMouse(to: capturedLocation)
+    }
+
+    override func rightMouseDown(with event: NSEvent) { setButton(.right, pressed: true) }
+    override func rightMouseUp(with event: NSEvent) { setButton(.right, pressed: false) }
+    override func otherMouseDown(with event: NSEvent) { setButton(.middle, pressed: true) }
+    override func otherMouseUp(with event: NSEvent) { setButton(.middle, pressed: false) }
+
+    /// 캡처 중에 누른 버튼만 전달하고, 뗄 때도 전달했던 버튼만 놓는다.
+    private func setButton(_ button: TownsMouseButton, pressed: Bool) {
+        if pressed {
+            guard isMouseCaptured else {
+                return
+            }
+            pressedButtons.insert(button)
+        } else if pressedButtons.remove(button) == nil {
+            return
         }
         virtualMachine.setMouseButton(button, pressed: pressed)
     }
@@ -377,27 +432,32 @@ final class DisplayView: NSView {
         }
     }
 
-    /// 게스트가 요청한 커서 표시와 마우스 캡처 상태를 반영한다.
-    func updateMouseState() {
-        setCapturingMouse(virtualMachine.capturesMouse && window?.isKeyWindow == true)
-        let isVisible = virtualMachine.showsMouseCursor && !isCapturingMouse
-        if isCursorVisible != isVisible {
-            isCursorVisible = isVisible
-            window?.invalidateCursorRects(for: self)
-        }
-    }
-
-    /// 캡처하는 동안에는 호스트 커서를 고정해 창 밖으로 나가지 않게 한다.
-    private func setCapturingMouse(_ captures: Bool) {
-        guard isCapturingMouse != captures else {
+    /// 마우스 캡처를 켜거나 끈다. 캡처하는 동안 호스트 커서를 숨기고 창 가운데에 고정한다.
+    func setMouseCaptured(_ captures: Bool) {
+        guard isMouseCaptured != captures else {
             return
         }
-        isCapturingMouse = captures
+        isMouseCaptured = captures
         mouseRemainder = .zero
         CGAssociateMouseAndMouseCursorPosition(captures ? 0 : 1)
+        if captures {
+            centerCapturedCursor()
+            NSCursor.hide()
+        } else {
+            // 버튼을 누른 채 해제하면 뗌 이벤트가 전달되지 않으므로 여기서 놓는다.
+            pressedButtons.forEach { setButton($0, pressed: false) }
+            NSCursor.unhide()
+        }
     }
 
-    override func resetCursorRects() {
-        addCursorRect(bounds, cursor: isCursorVisible ? .arrow : invisibleCursor)
+    /// 클릭이 다른 창으로 가지 않도록, 숨긴 호스트 커서를 화면 영역 가운데로 옮긴다.
+    func centerCapturedCursor() {
+        guard isMouseCaptured, NSApp.isActive, let window, let primaryScreen = NSScreen.screens.first else {
+            return
+        }
+        let center = window.convertPoint(toScreen: convert(CGPoint(x: bounds.midX, y: bounds.midY), to: nil))
+        CGWarpMouseCursorPosition(CGPoint(x: center.x, y: primaryScreen.frame.maxY - center.y))
+        // 커서를 옮긴 거리가 다음 이벤트의 이동량에 섞여 들어올 수 있다.
+        ignoredMotionDeadline = ProcessInfo.processInfo.systemUptime + 0.025
     }
 }

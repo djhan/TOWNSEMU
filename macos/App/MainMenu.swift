@@ -20,11 +20,13 @@ extension AppDelegate {
     /// 실행 중에만 쓸 수 있는 항목.
     private func runningItem(_ title: String,
                              key: String = "",
+                             modifiers: NSEvent.ModifierFlags = .command,
                              isAvailable: @escaping (TownsMachineState) -> Bool = { _ in true },
                              isChecked: @escaping (TownsMachineState) -> Bool = { _ in false },
                              handler: @escaping () -> Void) -> NSMenuItem {
         return ActionMenuItem(title,
                               key: key,
+                              modifiers: modifiers,
                               isAvailable: { [unowned self] in virtualMachine.isRunning && isAvailable(state) },
                               isChecked: { [unowned self] in virtualMachine.isRunning && isChecked(state) },
                               handler: handler)
@@ -239,7 +241,14 @@ extension AppDelegate {
                 })
             })
         }
-        return NSMenu(title: String(localized: "Devices"), items: ports + [.separator(), .submenu(String(localized: "Auto Shot"), autoShot)])
+        let mouseCapture = runningItem(String(localized: "Mouse Capture"),
+                                       key: "m",
+                                       modifiers: [.command, .option],
+                                       isChecked: { [unowned self] _ in windowController.isMouseCaptured }) { [unowned self] in
+            windowController.toggleMouseCapture()
+        }
+        return NSMenu(title: String(localized: "Devices"),
+                      items: [mouseCapture, .separator()] + ports + [.separator(), .submenu(String(localized: "Auto Shot"), autoShot)])
     }
 
     private func makeSoundMenu() -> NSMenu {

@@ -165,11 +165,8 @@ typedef NS_ENUM(NSInteger, TownsFileOperation) {
 
 #pragma mark - 입력
 
-/// 게스트가 호스트 마우스 커서 표시를 허용하는지 여부.
-@property (nonatomic, readonly) BOOL showsMouseCursor;
-
-/// 마우스를 창에 가두고 이동량만 전달해야 하는지 여부.
-@property (nonatomic, readonly) BOOL capturesMouse;
+/// 마우스 좌표 대신 이동량을 전달해야 하는지 여부.
+@property (nonatomic, readonly) BOOL usesDifferentialMouse;
 
 /// - Parameter key: `FSKEY_*` 키코드. 키 반복도 그대로 전달한다.
 - (void)keyDown:(NSInteger)key;

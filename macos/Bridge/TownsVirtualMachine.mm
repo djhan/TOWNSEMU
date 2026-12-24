@@ -572,15 +572,7 @@ std::vector<std::string> missingROMFiles(const std::string &directory, const std
 
 #pragma mark - 입력
 
-- (BOOL)showsMouseCursor {
-	if (!_session) {
-		return YES;
-	}
-	std::lock_guard<std::mutex> lock(_session->window->deviceStateLock);
-	return _session->window->shared.showMouseCursor;
-}
-
-- (BOOL)capturesMouse {
+- (BOOL)usesDifferentialMouse {
 	if (!_session) {
 		return NO;
 	}

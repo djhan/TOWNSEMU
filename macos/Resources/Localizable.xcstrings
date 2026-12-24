@@ -2353,6 +2353,22 @@
         }
       }
     },
+    "Mouse Capture" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마우스 캡처"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マウスキャプチャ"
+          }
+        }
+      }
+    },
     "Mouse integration, which starts once you press an arrow key. The memory size is raised to at least 8 MB." : {
       "localizations" : {
         "ko" : {

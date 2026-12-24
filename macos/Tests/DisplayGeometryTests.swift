@@ -16,6 +16,20 @@ final class DisplayGeometryTests: XCTestCase {
                        CGPoint(x: 640, y: 480))
     }
 
+    /// 캡처 중인 커서는 창의 배율을 따르고, 1 픽셀 미만의 이동도 쌓이며, 화면 밖으로 나가지 않아야 한다.
+    func testCapturedLocationStaysInsideImage() {
+        let rect = CGRect(x: 160, y: 0, width: 1280, height: 960)
+        func move(_ location: CGPoint, _ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            return DisplayView.capturedLocation(from: location, movedBy: CGPoint(x: x, y: y), imageSize: imageSize, imageRect: rect)
+        }
+        let start = CGPoint(x: 320, y: 240)
+        XCTAssertEqual(move(start, 20, -10), CGPoint(x: 330, y: 235))
+        XCTAssertEqual(move(move(start, 1, 0), 1, 0), CGPoint(x: 321, y: 240))
+        XCTAssertEqual(move(start, 9999, 9999), CGPoint(x: 639, y: 479))
+        XCTAssertEqual(move(start, -9999, -9999), .zero)
+        XCTAssertEqual(DisplayView.capturedLocation(from: start, movedBy: .zero, imageSize: .zero, imageRect: .zero), start)
+    }
+
     func testImageFillsViewWithoutAspectRatio() {
         let rect = DisplayView.imageRect(imageSize: imageSize, in: CGSize(width: 1000, height: 500), maintainsAspectRatio: false)
         XCTAssertEqual(rect, CGRect(x: 0, y: 0, width: 1000, height: 500))

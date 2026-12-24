@@ -7,7 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let shaders = ShaderManager()
     private var isTerminating = false
 
-    private lazy var windowController = EmulatorWindowController(virtualMachine: virtualMachine, shaders: shaders)
+    lazy var windowController = EmulatorWindowController(virtualMachine: virtualMachine, shaders: shaders)
     lazy var settingsWindowController = SettingsWindowController(model: settings, shaders: shaders) { [unowned self] in
         startVirtualMachine()
     }

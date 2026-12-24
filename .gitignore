@@ -2,3 +2,5 @@ build*
 nobackup
 
 xcuserdata/
+.omc/
+.DS_Store

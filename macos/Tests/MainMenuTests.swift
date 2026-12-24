@@ -86,6 +86,19 @@ final class MainMenuTests: XCTestCase {
         XCTAssertTrue(isEnabled(try item("FM TOWNS", "Start Virtual Machine")))
     }
 
+    func testMouseCaptureItem() throws {
+        let capture = try item("Devices", "Mouse Capture")
+        XCTAssertEqual(capture.keyEquivalent, "m")
+        XCTAssertEqual(capture.keyEquivalentModifierMask, [.command, .option])
+        XCTAssertFalse(isEnabled(capture))
+        try startMachine()
+        XCTAssertFalse(isChecked(capture))
+        try choose(capture)
+        XCTAssertTrue(isChecked(capture))
+        try choose(capture)
+        XCTAssertFalse(isChecked(capture))
+    }
+
     func testRadioItemsFollowMachineState() throws {
         try startMachine()
         for group in [try item("FM TOWNS", "CPU Frequency"), try item("FM TOWNS", "Keyboard Mode"),

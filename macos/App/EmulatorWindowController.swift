@@ -106,7 +106,7 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
         fallbackTimer = nil
         activity.map(ProcessInfo.processInfo.endActivity)
         activity = nil
-        displayView.updateMouseState()
+        displayView.setMouseCaptured(false)
         // 전원을 끈 뒤 마지막 화면이 남지 않게 한다.
         displayView.isHidden = true
         updateStatusBar()
@@ -120,7 +120,6 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
             return
         }
         displayView.render()
-        displayView.updateMouseState()
         updateStatusBar()
         fitWindowToImageIfNeeded()
     }
@@ -154,6 +153,22 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
     private func updateSubtitle() {
         let status = virtualMachine.isRunning ? String(localized: "Running") : String(localized: "Stopped")
         window?.subtitle = "\(profileName) — \(status)"
+    }
+
+    // MARK: - 마우스 캡처
+
+    var isMouseCaptured: Bool { displayView.isMouseCaptured }
+
+    /// 마우스 캡처를 켜거나 끈다. 다른 창이 앞에 있으면 에뮬레이터 창을 먼저 활성화한다.
+    func toggleMouseCapture() {
+        if !isMouseCaptured {
+            // 커서를 숨기면 경고나 파일 선택 창을 클릭할 수 없다.
+            guard NSApp.modalWindow == nil, window?.attachedSheet == nil else {
+                return
+            }
+            window?.makeKeyAndOrderFront(nil)
+        }
+        displayView.setMouseCaptured(!isMouseCaptured)
     }
 
     // MARK: - 창 크기
@@ -228,6 +243,18 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
         if displayView.imageSize.width > 0 {
             scale = displayView.imageRect.width / displayView.imageSize.width
         }
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        displayView.centerCapturedCursor()
+    }
+
+    func windowDidEnterFullScreen(_ notification: Notification) {
+        displayView.centerCapturedCursor()
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        displayView.centerCapturedCursor()
     }
 
     func windowDidResignKey(_ notification: Notification) {
