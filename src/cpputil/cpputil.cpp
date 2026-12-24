@@ -27,6 +27,10 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 std::string cpputil::MakeFullPathName(std::string dirName,std::string fName)
 {
+	if(true==dirName.empty())
+	{
+		return fName;
+	}
 	if(dirName.back()=='\\' || dirName.back()=='/')
 	{
 		return dirName+fName;
@@ -118,8 +122,8 @@ bool cpputil::WriteBinaryFile(const std::string &fName,unsigned long long length
 	if(true==fp.is_open())
 	{
 		fp.write((char *)dat,length);
-		fp.close();
-		return true;
+		fp.close(); // Sets failbit if buffered data cannot be written, e.g. disk full.
+		return true!=fp.fail();
 	}
 	return false;
 }
@@ -132,7 +136,7 @@ bool cpputil::WriteBinaryFile(const std::string &fName,unsigned long long int st
 		fp.seekg(start,fp.beg);
 		fp.write((char *)dat,length);
 		fp.close();
-		return true;
+		return true!=fp.fail();
 	}
 	return false;
 }

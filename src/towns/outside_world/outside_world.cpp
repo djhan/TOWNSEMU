@@ -1656,6 +1656,8 @@ void Outside_World::WindowInterface::BaseInterval(void)
 		}
 
 		auto img=shared.renderer.MoveImage();
+		// VM Thread may be in UpdateImage when the VM is being paused.
+		std::lock_guard <std::mutex> lock(renderingLock);
 		std::swap(winThr.mostRecentImage,img);
 	}
 	else

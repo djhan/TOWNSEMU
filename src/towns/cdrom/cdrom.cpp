@@ -573,14 +573,18 @@ unsigned int TownsCDROM::LoadDiscImage(const std::string &fName)
 		if(DiscImage::ERROR_NOERROR==state.GetDisc().Open(cpputil::FindFileWithSearchPaths(cueFName,searchPaths)))
 		{
 			state.discChanged=true;
-			return true;
+			state.lidClosed=true;
+			state.lidLocked=false;
+			return DiscImage::ERROR_NOERROR;
 		}
 		cueFName=cpputil::RemoveExtension(fName.c_str());
 		cueFName+=".cue";
 		if(DiscImage::ERROR_NOERROR==state.GetDisc().Open(cpputil::FindFileWithSearchPaths(cueFName,searchPaths)))
 		{
 			state.discChanged=true;
-			return true;
+			state.lidClosed=true;
+			state.lidLocked=false;
+			return DiscImage::ERROR_NOERROR;
 		}
 	}
 

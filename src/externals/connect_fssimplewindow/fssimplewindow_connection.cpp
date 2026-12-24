@@ -1589,6 +1589,8 @@ void FsSimpleWindowConnection::ShowMouseCursor(bool show)
 
 ////////////////////////////////////////////////////////////////
 
+// A build without OpenGL (e.g. macos/ native application) implements Start, Stop, Interval, and Render by itself.
+#ifndef FSSIMPLEWINDOW_DONT_INCLUDE_OPENGL_HEADERS
 void FsSimpleWindowConnection::WindowConnection::Start(void)
 {
 	int wid=640*shared.scalingX/100;
@@ -2004,6 +2006,8 @@ void FsSimpleWindowConnection::WindowConnection::Render(bool swapBuffers)
 	}
 }
 
+#endif
+
 void FsSimpleWindowConnection::WindowConnection::UpdateImage(TownsRender::ImageCopy &img)
 {
 	renderingLock.lock();
@@ -2127,6 +2131,7 @@ void FsSimpleWindowConnection::WindowConnection::UpdateStatusBitmapRocketRangerS
 	}
 }
 
+#ifndef FSSIMPLEWINDOW_DONT_INCLUDE_OPENGL_HEADERS
 GLuint FsSimpleWindowConnection::WindowConnection::GenTexture(void)
 {
 	GLuint texId;
@@ -2174,6 +2179,8 @@ void FsSimpleWindowConnection::WindowConnection::DrawTextureRect(int x0,int y0,i
 
 	glEnd();
 }
+
+#endif
 
 ////////////////////////////////////////////////////////////////
 

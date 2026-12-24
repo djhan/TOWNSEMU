@@ -1501,7 +1501,7 @@ void YsPngCompressor::InvertHuffmanCodeForWriting(int nCode,unsigned int bitLeng
 		unsigned int inverted;
 
 		inverted=0;
-		compareBit=1<<(bitLength[i]-1);
+		compareBit=(0<bitLength[i] ? 1u<<(bitLength[i]-1) : 0); // Zero-length means unused code.
 		orBit=1;
 
 		while(compareBit>0)

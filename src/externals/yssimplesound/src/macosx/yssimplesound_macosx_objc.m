@@ -1,5 +1,6 @@
 #import <Cocoa/Cocoa.h>
 #import <AVFoundation/AVFoundation.h>
+#include <stdatomic.h>
 
 
 
@@ -382,7 +383,7 @@ double YsSimpleSound_OSX_GetCurrentPosition(struct YsAVAudioEngine *engineInfoPt
 struct YsAVAudioStreamPlayer
 {
 	int playingBuffer; // 0 or 1.  1-playingBuffer is stand-by.
-	int numBuffersFilled;
+	atomic_int numBuffersFilled; // Incremented in the VM thread, decremented in the audio completion handler.
 
 #if !__has_feature(objc_arc)
     AVAudioEngine *enginePtr;
@@ -429,7 +430,7 @@ struct YsAVAudioStreamPlayer *YsSimpleSound_OSX_CreateStreamPlayer(struct YsAVAu
 	struct YsAVAudioStreamPlayer *streamPlayer=(struct YsAVAudioStreamPlayer *)malloc(sizeof(struct YsAVAudioStreamPlayer));
 
 	streamPlayer->playingBuffer=0;
-	streamPlayer->numBuffersFilled=0;
+	atomic_init(&streamPlayer->numBuffersFilled,0);
 	streamPlayer->PCMBufferPtr[0]=nil;
 	streamPlayer->PCMBufferPtr[1]=nil;
 
@@ -582,9 +583,9 @@ int YsSimpleSound_OSX_AddNextStreamingSegment(struct YsAVAudioEngine *engineInfo
 		__block struct YsAVAudioStreamPlayer *streamCopy=streamPlayer;
 	    [playerNodePtr scheduleBuffer:PCMBufferPtr completionHandler:^{
 			// How can I write a captured variable correctly?
-			if(0<streamCopy->numBuffersFilled)  // Apparently stop method also invokes this completionHandler.
+			int filled=atomic_load(&streamCopy->numBuffersFilled);
+			while(0<filled && !atomic_compare_exchange_weak(&streamCopy->numBuffersFilled,&filled,filled-1))  // Apparently stop method also invokes this completionHandler.
 			{
-				--streamCopy->numBuffersFilled;
 			}
 		}];
 	}

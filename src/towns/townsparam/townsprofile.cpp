@@ -239,7 +239,7 @@ std::vector <std::string> TownsProfile::Serialize(void) const
 	if(""!=keyMapFName)
 	{
 		sstream.str("");
-		sstream << "KEYMAPFN " << keyMapFName;
+		sstream << "KEYMAPFN \"" << keyMapFName << "\"";
 		text.push_back(sstream.str());
 	}
 
@@ -269,7 +269,7 @@ std::vector <std::string> TownsProfile::Serialize(void) const
 	if(""!=startUpStateFName)
 	{
 		sstream.str("");
-		sstream << "LOADSTAT " << startUpStateFName;
+		sstream << "LOADSTAT \"" << startUpStateFName << "\"";
 		text.push_back(sstream.str());
 	}
 
@@ -428,7 +428,7 @@ bool TownsProfile::Deserialize(const std::vector <std::string> &text)
 			{
 				int drive=cpputil::Atoi(argv[1]);
 				int fileNum=cpputil::Atoi(argv[2]);
-				if(0<=drive && drive<2 && 0<=fileNum && fileNum)
+				if(0<=drive && drive<NUM_FDDRIVES && 0==fileNum)
 				{
 					fdImgWriteProtect[drive]=(0!=cpputil::Atoi(argv[3]));
 				}

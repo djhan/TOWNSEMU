@@ -171,6 +171,7 @@ public:
 	public:
 		std::string fName;
 		DiskImage img;
+		bool saveFailed=false; // To warn only once while it keeps retrying.
 		bool LoadD77orRAW(std::string fName);
 		bool LoadD77(std::string fName);
 		bool LoadRDD(std::string fName);

@@ -180,12 +180,15 @@ public:
 		//       If the guest has not consumed previous mouse movement, add the motion instead of overwrite.
 
 
+#ifndef FSSIMPLEWINDOW_DONT_INCLUDE_OPENGL_HEADERS
 		// Constants that do not change.
 		GLuint mainTexId,statusTexId,pauseIconTexId,menuIconTexId;
 
 		GLuint GenTexture(void);
 		void UpdateTexture(GLuint texId,int wid,int hei,const unsigned char *rgba) const;
 		void DrawTextureRect(int x0,int y0,int x1,int y1) const;
+
+#endif
 
 		void UpdateStatusBitmap(void);
 		void UpdateStatusBitmapRocketRangerSpecial(unsigned int position);

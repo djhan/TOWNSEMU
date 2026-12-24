@@ -626,7 +626,12 @@ void DiskDrive::ImageFile::SaveIfModified(void)
 		{
 			if(true!=cpputil::WriteBinaryFile(fName,bin.size(),bin.data()))
 			{
-				std::cout << "Warning!  Floppy Disk Image could not be saved." << std::endl;
+				if(true!=saveFailed)
+				{
+					std::cout << "Warning!  Floppy Disk Image could not be saved." << std::endl;
+				}
+				saveFailed=true;
+				return; // Leave the modified flag so that it will be tried again.
 			}
 			else
 			{
@@ -638,6 +643,7 @@ void DiskDrive::ImageFile::SaveIfModified(void)
 			std::cout << "Image-binary save not supported for this format." << std::endl;
 		}
 	}
+	saveFailed=false;
 	img.ClearModifiedFlag();
 }
 
