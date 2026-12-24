@@ -44,7 +44,7 @@ enum SettingsPane: CaseIterable, Identifiable {
     }
 }
 
-/// 설정 창의 내용. 왼쪽에서 묶음을 고르고, 아래에서 가상 머신을 시작한다.
+/// 설정 창의 내용. 왼쪽에서 묶음을 고르고, 아래에서 가상 머신을 시작하거나 다시 시작한다.
 struct SettingsView: View {
     @ObservedObject var model: SettingsModel
     let shaders: ShaderManager
@@ -71,16 +71,17 @@ struct SettingsView: View {
     }
 
     private var footer: some View {
-        HStack {
-            Toggle("Start automatically when this profile is opened", isOn: $model.startsAutomatically)
-            Spacer()
+        VStack(alignment: .leading) {
             if model.isMachineRunning {
-                Text("Changes apply the next time the virtual machine starts.")
+                Text("Changes apply only after you power off and start again. Resetting or rebooting does not apply them.")
                     .foregroundStyle(.secondary)
             }
-            Button("Start", action: start)
-                .buttonStyle(.borderedProminent)
-                .disabled(model.isMachineRunning)
+            HStack {
+                Toggle("Start automatically when this profile is opened", isOn: $model.startsAutomatically)
+                Spacer()
+                Button(model.isMachineRunning ? "Power Off and Restart…" : "Start", action: start)
+                    .buttonStyle(.borderedProminent)
+            }
         }
         .padding()
     }

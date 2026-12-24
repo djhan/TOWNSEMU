@@ -268,6 +268,20 @@ extension AppDelegate {
         }
     }
 
+    /// 전원을 껐다 켜면 잃는 것을 알리고, 확인하면 다시 시작한다.
+    func confirmRestart() {
+        let information = String(localized: """
+        The virtual machine will start again with the current settings. Unsaved work in the virtual machine will be lost, and \
+        the CD and floppy drives will return to the disks set in the profile.
+        """)
+        if confirm(String(localized: "Power off and restart the virtual machine?"),
+                   information: [information, unsavedFloppyWarning].compactMap { $0 }.joined(separator: "\n\n"),
+                   action: String(localized: "Power Off and Restart"),
+                   isDestructive: true) {
+            restartVirtualMachine()
+        }
+    }
+
     /// 실행 중인 가상 머신을 끄고 앱을 종료할지 확인한다.
     func confirmQuit() -> Bool {
         return confirm(String(localized: "Quit Tsugaru?"),

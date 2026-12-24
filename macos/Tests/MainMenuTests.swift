@@ -237,4 +237,47 @@ final class MainMenuTests: XCTestCase {
         try "CMOSFILE \"${profiledir}/My.DAT\"\n".write(to: profileURL, atomically: true, encoding: .utf8)
         XCTAssertEqual(try TownsProfileDocument(contentsOf: profileURL).effectiveCMOSURL.path, directory.appending(path: "My.DAT").path)
     }
+
+    /// 다시 시작하면 바뀐 ROM 폴더를 읽어야 한다. 코어의 `RESET` 은 처음 읽은 ROM 을 계속 쓴다.
+    func testRestartLoadsChangedROMFolder() throws {
+        let changedDirectory = directory.appending(path: "bios")
+        try FileManager.default.copyItem(at: testROMDirectory(), to: changedDirectory)
+        let dosROMURL = changedDirectory.appending(path: "FMT_DOS.ROM")
+        let marker = Data("CHANGED DOS ROM!".utf8)
+        var dosROM = try Data(contentsOf: dosROMURL)
+        dosROM.replaceSubrange(dosROM.count - marker.count ..< dosROM.count, with: marker)
+        try dosROM.write(to: dosROMURL)
+
+        /// 게스트 메모리에 올라간 DOS ROM 의 마지막 16바이트.
+        func loadedROMTail(_ name: String) throws -> Data {
+            let url = directory.appending(path: name)
+            machine.sendCommand("SAVEMEMDUMP \"\(url.path)\" PHYS:C207FFF0 10")
+            try waitUntil(name) { (try? Data(contentsOf: url))?.count == marker.count }
+            return try Data(contentsOf: url)
+        }
+
+        var stopCount = 0
+        machine.didStopHandler = { [application] in
+            stopCount += 1
+            application?.virtualMachineDidStop()
+        }
+        application.settings.cmosPath = directory.appending(path: "CMOS.DAT").path
+        application.settings.romPath = try testROMDirectory().path
+        application.startVirtualMachine()
+        application.settings.romPath = changedDirectory.path
+        machine.sendCommand("RESET")
+        XCTAssertNotEqual(try loadedROMTail("before"), marker)
+
+        application.restartVirtualMachine()
+        try waitUntil("restarted") { stopCount == 1 }
+        XCTAssertTrue(machine.isRunning)
+        XCTAssertTrue(application.settings.isMachineRunning)
+        XCTAssertEqual(try loadedROMTail("after"), marker)
+
+        // 그냥 전원을 끄면 다시 시작하지 않는다.
+        machine.powerOff()
+        try waitUntil("stopped") { stopCount == 2 }
+        XCTAssertFalse(machine.isRunning)
+        XCTAssertFalse(application.settings.isMachineRunning)
+    }
 }

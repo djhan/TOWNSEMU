@@ -7,12 +7,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let shaders = ShaderManager()
     let synthesizer = SC55Synthesizer()
     private var isTerminating = false
+    private var isRestarting = false
 
     lazy var windowController = EmulatorWindowController(virtualMachine: virtualMachine, shaders: shaders,
                                                                  synthesizer: synthesizer)
     lazy var settingsWindowController = SettingsWindowController(model: settings, shaders: shaders,
                                                                  synthesizer: synthesizer) { [unowned self] in
-        startVirtualMachine()
+        virtualMachine.isRunning ? confirmRestart() : startVirtualMachine()
     }
 
     /// 마지막으로 저장하거나 불러온 상태 파일.
@@ -143,13 +144,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowController.window?.makeKeyAndOrderFront(nil)
     }
 
-    /// 가상 머신이 완전히 종료된 뒤 호출된다. 앱 종료를 미뤄 두었으면 이어서 종료한다.
-    private func virtualMachineDidStop() {
+    /// 전원을 끄고 현재 설정으로 다시 시작한다. 코어의 `RESET` 과 달리 ROM 과 프로필을 새로 읽는다.
+    func restartVirtualMachine() {
+        // 확인하는 동안 게스트가 스스로 전원을 껐을 수 있다.
+        guard virtualMachine.isRunning else {
+            startVirtualMachine()
+            return
+        }
+        isRestarting = true
+        virtualMachine.powerOff()
+    }
+
+    /// 가상 머신이 완전히 종료된 뒤 호출된다. 앱 종료나 재시작을 미뤄 두었으면 이어서 처리한다.
+    func virtualMachineDidStop() {
+        let restarts = isRestarting
+        isRestarting = false
         settings.isMachineRunning = false
         synthesizer.stop()
         windowController.virtualMachineDidStop()
         if isTerminating {
             NSApp.reply(toApplicationShouldTerminate: true)
+        } else if restarts {
+            startVirtualMachine()
         }
     }
 

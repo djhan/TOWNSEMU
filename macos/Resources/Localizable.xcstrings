@@ -545,18 +545,18 @@
         }
       }
     },
-    "Changes apply the next time the virtual machine starts." : {
+    "Changes apply only after you power off and start again. Resetting or rebooting does not apply them." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "변경 사항은 다음에 가상 머신을 시작할 때 적용됩니다."
+            "value" : "변경 사항은 전원을 껐다가 다시 시작해야 적용됩니다. 재설정이나 재부팅으로는 적용되지 않습니다."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変更は次に仮想マシンを起動したときに適用されます。"
+            "value" : "変更は電源を切って起動し直すと適用されます。リセットや再起動では適用されません。"
           }
         }
       }
@@ -2721,6 +2721,38 @@
         }
       }
     },
+    "Power Off and Restart" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전원을 끄고 다시 시작"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電源を切って起動し直す"
+          }
+        }
+      }
+    },
+    "Power Off and Restart…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전원을 끄고 다시 시작…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電源を切って起動し直す…"
+          }
+        }
+      }
+    },
     "Power Off…" : {
       "localizations" : {
         "ko" : {
@@ -2733,6 +2765,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "電源を切る…"
+          }
+        }
+      }
+    },
+    "Power off and restart the virtual machine?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가상 머신의 전원을 끄고 다시 시작하겠습니까?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仮想マシンの電源を切って起動し直しますか？"
           }
         }
       }
@@ -4269,6 +4317,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仮想マシンはすでに実行中です。"
+          }
+        }
+      }
+    },
+    "The virtual machine will start again with the current settings. Unsaved work in the virtual machine will be lost, and the CD and floppy drives will return to the disks set in the profile." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 설정으로 가상 머신을 다시 시작합니다. 가상 머신에서 저장하지 않은 작업은 사라지며, CD와 플로피 드라이브는 프로필에 지정된 디스크로 돌아갑니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在の設定で仮想マシンを起動し直します。仮想マシンで保存していない作業は失われ、CDとフロッピードライブはプロファイルで指定したディスクに戻ります。"
           }
         }
       }
