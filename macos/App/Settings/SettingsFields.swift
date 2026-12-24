@@ -1,0 +1,192 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// 코어 이름으로 고르는 선택 목록. 목록에 없는 값이 프로필에 있으면 그대로 보여 준다.
+struct OptionPicker: View {
+    let title: LocalizedStringKey
+    @Binding var selection: String
+    let options: [SettingsOption]
+
+    init(_ title: LocalizedStringKey, selection: Binding<String>, options: [SettingsOption]) {
+        self.title = title
+        _selection = selection
+        self.options = options
+    }
+
+    var body: some View {
+        Picker(title, selection: $selection) {
+            ForEach(options) { Text(verbatim: $0.title).tag($0.id) }
+            if !options.contains(where: { $0.id == selection }) {
+                Text(verbatim: selection).tag(selection)
+            }
+        }
+    }
+}
+
+/// 범위를 벗어난 값은 가장 가까운 값으로 바꾸는 정수 입력란.
+struct IntegerField: View {
+    let title: LocalizedStringKey
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+
+    init(_ title: LocalizedStringKey, value: Binding<Int>, in range: ClosedRange<Int>) {
+        self.title = title
+        _value = value
+        self.range = range
+    }
+
+    var body: some View {
+        TextField(title,
+                  value: Binding(get: { value }, set: { value = min(max($0, range.lowerBound), range.upperBound) }),
+                  format: .number.grouping(.never))
+    }
+}
+
+/// 직접 입력하거나 패널에서 고르는 경로.
+struct PathField: View {
+    enum Kind {
+        case file([String])
+        case folder
+        /// 아직 없는 파일도 지정할 수 있다.
+        case destination(name: String, extensions: [String])
+    }
+
+    let title: LocalizedStringKey
+    @Binding var path: String
+    let kind: Kind
+    var prompt = String(localized: "None")
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack {
+                TextField(title, text: $path, prompt: Text(verbatim: prompt))
+                    .labelsHidden()
+                    .truncationMode(.head)
+                    .help(path)
+                Button("Choose…", action: choose)
+                    .accessibilityHint(Text(title))
+            }
+        }
+    }
+
+    private func choose() {
+        let panel: NSSavePanel
+        switch kind {
+        case .file(let extensions):
+            panel = NSOpenPanel()
+            panel.allowedContentTypes = extensions.compactMap { UTType(filenameExtension: $0) }
+        case .folder:
+            let openPanel = NSOpenPanel()
+            openPanel.canChooseFiles = false
+            openPanel.canChooseDirectories = true
+            openPanel.canCreateDirectories = true
+            panel = openPanel
+        case .destination(let name, let extensions):
+            panel = NSSavePanel()
+            panel.nameFieldStringValue = path.isEmpty ? name : URL(filePath: path).lastPathComponent
+            panel.allowedContentTypes = extensions.compactMap { UTType(filenameExtension: $0) }
+            panel.message = String(localized: "Choosing an existing file does not change it now.")
+        }
+        // `${profiledir}` 같은 이름이 들어 있으면 패널의 마지막 폴더를 쓴다.
+        if path.hasPrefix("/") {
+            panel.directoryURL = URL(filePath: path).deletingLastPathComponent()
+        }
+        if panel.runModal() == .OK, let url = panel.url {
+            path = url.path
+        }
+    }
+}
+
+/// 기본값으로 되돌릴 수 있는 음량 조절.
+struct VolumeSlider: View {
+    let title: LocalizedStringKey
+    @Binding var volume: Int
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack {
+                Slider(value: Binding(get: { Double(volume) }, set: { volume = Int($0) }), in: 0...8192) { Text(title) }
+                    .labelsHidden()
+                Text(verbatim: "\(volume)")
+                    .monospacedDigit()
+                    .frame(width: 44, alignment: .trailing)
+                Button("Default") { volume = TownsProfileDocument.defaultVolume }
+            }
+        }
+    }
+}
+
+/// 0 부터 시작하는 번호 선택 목록.
+struct NumberPicker: View {
+    let title: LocalizedStringKey
+    @Binding var selection: Int
+    let count: Int
+
+    init(_ title: LocalizedStringKey, selection: Binding<Int>, count: Int) {
+        self.title = title
+        _selection = selection
+        self.count = count
+    }
+
+    var body: some View {
+        Picker(title, selection: $selection) {
+            ForEach(0..<max(count, selection + 1), id: \.self) { Text(verbatim: "\($0)").tag($0) }
+        }
+    }
+}
+
+/// 화면에 바로 적용되는 셰이더 선택 항목.
+struct ShaderSection: View {
+    @ObservedObject var shaders: ShaderManager
+
+    var body: some View {
+        Section {
+            Picker(selection: $shaders.presetPath) {
+                Text("None").tag("")
+                ForEach(shaders.presetPaths, id: \.self) { Text(verbatim: Self.title(of: $0)).tag($0) }
+                if !shaders.presetPath.isEmpty, !shaders.presetPaths.contains(shaders.presetPath) {
+                    Text(verbatim: Self.title(of: shaders.presetPath)).tag(shaders.presetPath)
+                }
+            } label: {
+                HStack {
+                    Text("Shader")
+                    if shaders.isLoading {
+                        ProgressView().controlSize(.small)
+                    }
+                }
+            }
+            if let errorMessage = shaders.errorMessage {
+                Label {
+                    Text(verbatim: errorMessage).lineLimit(6).textSelection(.enabled)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+                }
+            }
+            Button("Open Shader Folder", action: openUserDirectory)
+        } footer: {
+            Text("""
+            The shader applies immediately and to every profile. To add shaders, copy RetroArch Slang presets (.slangp) \
+            and the files they use into the shader folder.
+            """)
+        }
+        .onAppear(perform: shaders.reloadPresetPaths)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            shaders.reloadPresetPaths()
+        }
+    }
+
+    private static func title(of presetPath: String) -> String {
+        return (presetPath as NSString).deletingPathExtension
+    }
+
+    /// 셰이더 폴더가 없으면 만든 뒤 Finder 에서 연다.
+    private func openUserDirectory() {
+        let url = ShaderManager.userDirectoryURL
+        do {
+            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            NSWorkspace.shared.open(url)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "originHash" : "eec6ae9e44680f5762a14639348887cc47521826c6284de81c09365ba1cd4b0b",
+  "pins" : [
+    {
+      "identity" : "openemu-shaders",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/djhan/OpenEmu-Shaders.git",
+      "state" : {
+        "revision" : "35bee982b3fbdcc4be53820cd0ee5d0c709d4476",
+        "version" : "1.30.2"
+      }
+    }
+  ],
+  "version" : 3
+}

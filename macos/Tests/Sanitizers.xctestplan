@@ -1,0 +1,34 @@
+{
+  "configurations" : [
+    {
+      "id" : "5C1E6A0B-6A35-4B0E-9C0B-6C5F3B1C7A01",
+      "name" : "Address and Undefined Behavior",
+      "options" : {
+        "addressSanitizer" : {
+          "enabled" : true
+        },
+        "undefinedBehaviorSanitizerEnabled" : true
+      }
+    },
+    {
+      "id" : "5C1E6A0B-6A35-4B0E-9C0B-6C5F3B1C7A02",
+      "name" : "Thread",
+      "options" : {
+        "threadSanitizerEnabled" : true
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Tsugaru.xcodeproj",
+        "identifier" : "7F364BED05D99A0F6A436BAA",
+        "name" : "TsugaruTests"
+      }
+    }
+  ],
+  "version" : 1
+}

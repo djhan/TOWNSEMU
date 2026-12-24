@@ -1,0 +1,300 @@
+# `xcodegen generate` 로 Tsugaru.xcodeproj 를 생성한다. 파일을 추가/삭제하면 다시 생성할 것.
+name: Tsugaru
+options:
+  bundleIdPrefix: djhan
+  deploymentTarget:
+    macOS: "27.2"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CLANG_ENABLE_OBJC_ARC: YES
+    DEVELOPMENT_TEAM: E7829W88M3
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: Apple Development
+    GCC_PREPROCESSOR_DEFINITIONS:
+      - $(inherited)
+      - YS_LITTLE_ENDIAN
+      - YS_TWOS_COMPLEMENT
+      - FSSIMPLEWINDOW_DONT_INCLUDE_OPENGL_HEADERS
+    # 게스트 메모리는 정렬되지 않은 주소로 읽고 쓰는 것이 정상이므로 UBSan 의 정렬 검사는 제외한다.
+    OTHER_CFLAGS: -fno-sanitize=alignment
+    # SYSTEM_HEADER_SEARCH_PATHS 를 쓰면 코어 헤더가 바뀌어도 브리지가 다시 빌드되지 않는다.
+    HEADER_SEARCH_PATHS:
+      - $(SRCROOT)/src/cheapmath
+      - $(SRCROOT)/src/cpputil
+      - $(SRCROOT)/src/cpu
+      - $(SRCROOT)/src/customstick
+      - $(SRCROOT)/src/device
+      - $(SRCROOT)/src/discimg
+      - $(SRCROOT)/src/diskdrive
+      - $(SRCROOT)/src/diskimg
+      - $(SRCROOT)/src/externals/connect_fssimplewindow
+      - $(SRCROOT)/src/externals/d77
+      - $(SRCROOT)/src/externals/fssimplewindow/src
+      - $(SRCROOT)/src/externals/yspng
+      - $(SRCROOT)/src/externals/yssimplesound/src
+      - $(SRCROOT)/src/externals/yssocket/src
+      - $(SRCROOT)/src/i8251
+      - $(SRCROOT)/src/i8251_to_socket
+      - $(SRCROOT)/src/i8253
+      - $(SRCROOT)/src/inout
+      - $(SRCROOT)/src/lineparser
+      - $(SRCROOT)/src/main_cui/argv
+      - $(SRCROOT)/src/main_cui/command
+      - $(SRCROOT)/src/miscutil
+      - $(SRCROOT)/src/osdependent/filesys
+      - $(SRCROOT)/src/osdependent/gamepad
+      - $(SRCROOT)/src/osdependent/midi
+      - $(SRCROOT)/src/osdependent/osinit
+      - $(SRCROOT)/src/ramrom
+      - $(SRCROOT)/src/rf5c68
+      - $(SRCROOT)/src/towns
+      - $(SRCROOT)/src/towns/cdrom
+      - $(SRCROOT)/src/towns/crtc
+      - $(SRCROOT)/src/towns/dmac
+      - $(SRCROOT)/src/towns/eventlog
+      - $(SRCROOT)/src/towns/fdc
+      - $(SRCROOT)/src/towns/gameport
+      - $(SRCROOT)/src/towns/highrespcm
+      - $(SRCROOT)/src/towns/keyboard
+      - $(SRCROOT)/src/towns/lan_rex3586
+      - $(SRCROOT)/src/towns/memory
+      - $(SRCROOT)/src/towns/midi
+      - $(SRCROOT)/src/towns/outside_world
+      - $(SRCROOT)/src/towns/pic
+      - $(SRCROOT)/src/towns/render
+      - $(SRCROOT)/src/towns/rtc
+      - $(SRCROOT)/src/towns/scsi
+      - $(SRCROOT)/src/towns/serialport
+      - $(SRCROOT)/src/towns/sound
+      - $(SRCROOT)/src/towns/sprite
+      - $(SRCROOT)/src/towns/tgdrv
+      - $(SRCROOT)/src/towns/timer
+      - $(SRCROOT)/src/towns/townsdef
+      - $(SRCROOT)/src/towns/townsparam
+      - $(SRCROOT)/src/towns/townstips
+      - $(SRCROOT)/src/towns/vndrv
+      - $(SRCROOT)/src/vgmrecorder
+      - $(SRCROOT)/src/vmbase
+      - $(SRCROOT)/src/ym2612
+packages:
+  OpenEmuShaders:
+    url: https://github.com/djhan/OpenEmu-Shaders.git
+    from: 1.30.2
+targets:
+  TownsCore:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: src
+        # src/ 의 CMakeLists.txt 가 Tsugaru_CUI 에 링크하는 파일과 같게 유지한다 (창 구현만 nownd 로 대체).
+        includes:
+          - cheapmath/cheapmath.cpp
+          - cpputil/cpputil.cpp
+          - cpu/cpu.cpp
+          - cpu/i486.cpp
+          - cpu/i486debug.cpp
+          - cpu/i486debugmemaccess.cpp
+          - cpu/i486debugVxD.cpp
+          - cpu/i486garbage.cpp
+          - cpu/i486inst.cpp
+          - cpu/i486operand.cpp
+          - cpu/i486statesave.cpp
+          - cpu/i486symtable.cpp
+          - cpu/i486symtableexp.cpp
+          - cpu/i487.cpp
+          - device/device.cpp
+          - device/deviceutil.cpp
+          - discimg/discimg.cpp
+          - diskdrive/diskdrive.cpp
+          - diskimg/1232KB.c
+          - diskimg/1440KB.c
+          - diskimg/640KB.c
+          - diskimg/720KB.c
+          - diskimg/diskimg.cpp
+          - externals/connect_fssimplewindow/fssimplewindow_connection.cpp
+          - externals/d77/d77.cpp
+          - externals/d77/d77ext.cpp
+          - externals/fssimplewindow/src/fssimplewindowcommon.cpp
+          - externals/fssimplewindow/src/nownd/fssimplenowindow.cpp
+          - externals/yspng/yspng.cpp
+          - externals/yspng/yspngenc.cpp
+          - externals/yssimplesound/src/empty.cpp
+          - externals/yssimplesound/src/macosx/yssimplesound_macosx_cpp.cpp
+          - externals/yssimplesound/src/macosx/yssimplesound_macosx_objc.m
+          - externals/yssimplesound/src/yssimplesound.cpp
+          - externals/yssocket/src/yssocket.cpp
+          - i8251_to_socket/i8251tosocket.cpp
+          - i8251/i8251.cpp
+          - i8253/i8253.cpp
+          - inout/inout.cpp
+          - lineparser/lineparser.cpp
+          - main_cui/argv/townsargv.cpp
+          - main_cui/command/townscommand.cpp
+          - main_cui/command/townscommandutil.cpp
+          - main_cui/command/townslineparser.cpp
+          - miscutil/miscutil.cpp
+          - miscutil/sjis2utf8.cpp
+          - osdependent/filesys/filesys_common.cpp
+          - osdependent/filesys/filesys_unix.cpp
+          - osdependent/gamepad/macos/ysgamepad_macos_objc.m
+          - osdependent/gamepad/macos/ysgamepad_macos.c
+          - osdependent/gamepad/ysgamepad.c
+          - osdependent/midi/midi_interface.cpp
+          - osdependent/midi/null/midi_implement.cpp
+          - osdependent/osinit/osinit_unix.cpp
+          - ramrom/ramrom.cpp
+          - rf5c68/rf5c68.cpp
+          - towns/cdrom/cdrom.cpp
+          - towns/crtc/crtc.cpp
+          - towns/crtc/crtcbase.cpp
+          - towns/crtc/fmt3631.cpp
+          - towns/dmac/dmac.cpp
+          - towns/eventlog/eventlog.cpp
+          - towns/fdc/fdc.cpp
+          - towns/gameport/cyberstick.cpp
+          - towns/gameport/gameport.cpp
+          - towns/highrespcm/highrespcm.cpp
+          - towns/keyboard/keyboard.cpp
+          - towns/keyboard/keytrans.cpp
+          - towns/lan_rex3586/real_network.cpp
+          - towns/lan_rex3586/rex3586.cpp
+          - towns/lan_rex3586/virtual_network.cpp
+          - towns/memory/memaccess.cpp
+          - towns/memory/memcard.cpp
+          - towns/memory/physmem.cpp
+          - towns/midi/midi.cpp
+          - towns/outside_world/icons.cpp
+          - towns/outside_world/outside_world.cpp
+          - towns/pic/pic.cpp
+          - towns/render/render.cpp
+          - towns/rtc/rtc.cpp
+          - towns/scsi/scsi.cpp
+          - towns/serialport/serialport.cpp
+          - towns/sound/sound.cpp
+          - towns/sprite/sprite.cpp
+          - towns/tbiosid.cpp
+          - towns/tgdrv/tgdrv.cpp
+          - towns/timer/timer.cpp
+          - towns/towns.cpp
+          - towns/townsapp_ab2.cpp
+          - towns/townsapp_daikoukai.cpp
+          - towns/townsapp_daikoukai2.cpp
+          - towns/townsapp_dunmas.cpp
+          - towns/townscmos.cpp
+          - towns/townsdef/townsdef.cpp
+          - towns/townsdef/townsmap.cpp
+          - towns/townsio.cpp
+          - towns/townsparam/townsoptions.cpp
+          - towns/townsparam/townsparam.cpp
+          - towns/townsparam/townsprofile.cpp
+          - towns/townsstate.cpp
+          - towns/townstips/townstips.cpp
+          - towns/townsthread.cpp
+          - towns/townsvmif.cpp
+          - towns/vndrv/vndrv.cpp
+          - vgmrecorder/vgmrecorder_ay8910.cpp
+          - vgmrecorder/vgmrecorder_rf5c68.cpp
+          - vgmrecorder/vgmrecorder_ym2203.cpp
+          - vgmrecorder/vgmrecorder_ym2612.cpp
+          - vgmrecorder/vgmrecorder.cpp
+          - vmbase/vmbase.cpp
+          - ym2612/ym2612.cpp
+          - ym2612/ym2612wave.cpp
+    settings:
+      base:
+        USE_HEADERMAP: NO
+        OTHER_LIBTOOLFLAGS: -no_warning_for_no_symbols
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+      configs:
+        # CPU 에뮬레이션은 최적화 없이는 실시간 속도가 나오지 않는다.
+        Debug:
+          GCC_OPTIMIZATION_LEVEL: 2
+  Tsugaru:
+    type: application
+    platform: macOS
+    sources:
+      - path: macos
+        excludes:
+          - Bridge
+          - Tests
+          - Resources/shaders
+          - "**/.omc"
+      # 상대 경로로 서로 참조하므로 폴더 구조를 그대로 복사한다.
+      - path: macos/Resources/shaders
+        type: folder
+        buildPhase: resources
+      # CPU 템플릿이 이 폴더의 파일에 인스턴스화되므로 Debug 에서도 최적화한다.
+      - path: macos/Bridge
+        excludes:
+          - "**/.omc"
+        compilerFlags: -O2
+    dependencies:
+      - target: TownsCore
+      - package: OpenEmuShaders
+      - sdk: AVFoundation.framework
+      - sdk: GameController.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: djhan.tsugaru
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: 1
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_OBJC_BRIDGING_HEADER: macos/Bridge/Tsugaru-Bridging-Header.h
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.entertainment
+        INFOPLIST_KEY_NSPrincipalClass: NSApplication
+  TsugaruTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: macos/Tests
+        excludes:
+          - "**/.omc"
+      # CPU 템플릿이 이 폴더의 파일에 인스턴스화되므로 Debug 에서도 최적화한다.
+      - path: macos/Bridge
+        excludes:
+          - "**/.omc"
+        compilerFlags: -O2
+      - path: macos/Display
+        excludes:
+          - "**/.omc"
+      - path: macos/App
+        excludes:
+          - main.swift
+          - "**/.omc"
+      - path: macos/Resources/shaders
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: TownsCore
+      - package: OpenEmuShaders
+      - sdk: AVFoundation.framework
+      - sdk: GameController.framework
+      - sdk: Cocoa.framework
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_OBJC_BRIDGING_HEADER: macos/Bridge/Tsugaru-Bridging-Header.h
+schemes:
+  Tsugaru:
+    build:
+      targets:
+        Tsugaru: all
+        TsugaruTests: [test]
+    test:
+      targets: [TsugaruTests]
+  # 메모리 오류 · 정의되지 않은 동작 · 스레드 경쟁을 검사한다. 평소 빌드에는 영향을 주지 않는다.
+  Tsugaru Sanitizers:
+    build:
+      targets:
+        TsugaruTests: [test]
+    test:
+      testPlans:
+        - path: macos/Tests/Sanitizers.xctestplan
+          defaultPlan: true

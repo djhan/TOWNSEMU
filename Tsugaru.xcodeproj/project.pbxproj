@@ -1,0 +1,1924 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00FA81940C3F8B34D6C9D960 /* townscommand.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9DF60E0AE537C8AA8528CE10 /* townscommand.cpp */; };
+		0186D015108579276C9CE825 /* icons.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A978969A025D41F2A95FFCDE /* icons.cpp */; };
+		033DE4B3C98C56D1D7187BE8 /* i486symtableexp.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D7F55D794C4EE9B08A73F05B /* i486symtableexp.cpp */; };
+		04166C9D763EBEEE6288D814 /* MacWindowConnection.mm in Sources */ = {isa = PBXBuildFile; fileRef = 745D4C3675FF8A9053B39E78 /* MacWindowConnection.mm */; };
+		042009802C6604DBDAF6E9BB /* cpu.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 68C732DCA287DC9F7DF2C050 /* cpu.cpp */; };
+		0603CA5FE3DBC2D081D3A9FE /* SettingsFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1631D3ADB318BBF5D8722106 /* SettingsFields.swift */; };
+		08CCE163A80570687563FDA1 /* fssimplewindow_connection.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7DD39E1590607B21C3571DA6 /* fssimplewindow_connection.cpp */; };
+		09C19FBA6172E4EA957B1A47 /* townsapp_daikoukai.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9092DB50A8A994AB59AF942F /* townsapp_daikoukai.cpp */; };
+		0A4AE500439B39CF92FC5B2C /* yspngenc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = DA326C7E01746F53E5B22AC3 /* yspngenc.cpp */; };
+		0AEC456D29AF6248B4F31776 /* scsi.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0925ACF448A5CE5AF4DFB657 /* scsi.cpp */; };
+		0C93EFB2E71206F195187A8B /* SettingsOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38D27B439F65A78651476F5A /* SettingsOptions.swift */; };
+		0ED1FEE97D71350FE283904E /* OpenEmuShaders in Frameworks */ = {isa = PBXBuildFile; productRef = 1CAC9402F44EDFA566F19CAA /* OpenEmuShaders */; };
+		0FB4F4038AC737B3CCF4B591 /* townsmap.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F6DC7DC67CCE0C609CD8B746 /* townsmap.cpp */; };
+		115810C6808C4D69B437799A /* diskimg.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1426D8F2338752091319D3CA /* diskimg.cpp */; };
+		11CB7048C84A233DC7C95C44 /* fmt3631.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 63C4C45FF978016165BC69C9 /* fmt3631.cpp */; };
+		12355511D220B811C975B813 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1451F90A3C715E615C1D05F7 /* SettingsWindowController.swift */; };
+		1306F49A0F3D0E221DB7D6F9 /* real_network.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0D6591E6BC94CD3480B955A2 /* real_network.cpp */; };
+		145ABCE808FC89D64E4483E5 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24067A7EC1293103EB92AD9A /* AppDelegate.swift */; };
+		1706C1A7ADEF218034DA5F4A /* cyberstick.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7DCBFBA4363302E68E7627E7 /* cyberstick.cpp */; };
+		18DA65820DBF3FBF5E8122F9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69C23F5948DB70D307CED71 /* SettingsView.swift */; };
+		1C6799A22EE3438060007873 /* rtc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3E2989B2E5B647F342D24C10 /* rtc.cpp */; };
+		1D0A467241DC0074BE8D5302 /* EmulatorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A010F04F9267DE9926BD860D /* EmulatorWindowController.swift */; };
+		1D4FC0B36AA2D67191CFC66E /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24067A7EC1293103EB92AD9A /* AppDelegate.swift */; };
+		1D9B4F3E6E6D5CE29F9F92DE /* townsvmif.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB9AADDF12ECA37B38780B3D /* townsvmif.cpp */; };
+		1ECF706A12DA0A0EE9E6E02D /* i487.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 60DB7F025E6625B1C97769D3 /* i487.cpp */; };
+		22306A21683D0F529CE43F21 /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AD424EB8E3B2A4BF5FC5766 /* GameController.framework */; };
+		2450C370FDEAC3A7A7CA3464 /* TownsVirtualMachine.mm in Sources */ = {isa = PBXBuildFile; fileRef = 081133976711562A90DD116A /* TownsVirtualMachine.mm */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		249D17982512F28CFB0A6386 /* outside_world.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7C1C2A52087DC4BB7523537F /* outside_world.cpp */; };
+		2518C382CF993E53D2439EE1 /* i486debug.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 35697E1D4C545EB7CD792E0C /* i486debug.cpp */; };
+		253B4E9386D36678FA064621 /* townsargv.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 79BAFBF26454FCECEB40C6CD /* townsargv.cpp */; };
+		27A434745E5317B48A53A7B5 /* 720KB.c in Sources */ = {isa = PBXBuildFile; fileRef = D1664C892DCB8A5F1EA84FA8 /* 720KB.c */; };
+		27B2E022EF1CAA11A11E9460 /* CoreRegressionTests.mm in Sources */ = {isa = PBXBuildFile; fileRef = 11C2EA224B8F02851393705D /* CoreRegressionTests.mm */; };
+		28715FD68F608B2256D013F9 /* crtc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D00BAFC30D1D051F0371B68E /* crtc.cpp */; };
+		28E89E9776473D3B57D498C8 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = E43620DB79B6853969146753 /* main.swift */; };
+		296DAC7E1E96BFD64070EB1F /* KeyMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA5F0B43388C5E1E451B0C70 /* KeyMap.swift */; };
+		2974793043315F092FE26D9C /* render.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E6D3528C631A230948D307AE /* render.cpp */; };
+		2AE9447285E6EA6D201BD7B9 /* d77ext.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 97A3AA6689A7B895C89D1597 /* d77ext.cpp */; };
+		2C0298CB64E4E1D66C157950 /* townsthread.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6D0136C0D6337C34A738AD98 /* townsthread.cpp */; };
+		2D43439F6C38ACD73FC21602 /* tbiosid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BF0E09AF837ED745A9FF3148 /* tbiosid.cpp */; };
+		2D517DA730762F1336C265DF /* yssimplesound_macosx_cpp.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 46597DD485BDBAA2C7615B64 /* yssimplesound_macosx_cpp.cpp */; };
+		2F6604CEFDB783239B419B8A /* sound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9D119F6EA404AB58E4ADA8B4 /* sound.cpp */; };
+		30D4F82C24230CF05987A573 /* highrespcm.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 39DF6BCD5A06CDADA0BF0914 /* highrespcm.cpp */; };
+		324247012AB7E78C8ABCBD07 /* EmulatorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A010F04F9267DE9926BD860D /* EmulatorWindowController.swift */; };
+		32F792818568D29C99C9F833 /* i486inst.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4AC9270C2237768544EE53D2 /* i486inst.cpp */; };
+		32FE9D34098DE000E0D0BE60 /* cheapmath.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 521ED8B29F406D1A95664F32 /* cheapmath.cpp */; };
+		3805AE22FD9E4A32556102E7 /* DisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642C2FBFE2622271FE0C085B /* DisplayView.swift */; };
+		39CAC79EB767875CEB1D83EC /* ym2612wave.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C7B43532B042058A4877A8AC /* ym2612wave.cpp */; };
+		39D65D15BEE5A9E4E51E06F6 /* sprite.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B49A8C97CC82D849A6F7349C /* sprite.cpp */; };
+		3AA1AF2492E59E05ECDCF987 /* ShaderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE33D32B38DF33699ADD318 /* ShaderManager.swift */; };
+		3BC223151451462D99D8857F /* SettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0C87DAD1AB578F6354BAC2 /* SettingsModel.swift */; };
+		3E55750C4E1ABE6C9561A688 /* townscmos.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7C0B17CED8D978023F59EF6B /* townscmos.cpp */; };
+		3F996A92C1B377B12BAA6813 /* townsparam.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A75222969D15FEAEBC33CAD1 /* townsparam.cpp */; };
+		4116075386BFC96E8F6C5CDD /* cdrom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 26D146FCB55236C21FCDB22A /* cdrom.cpp */; };
+		427BDFA64FC8BAA32D4D594D /* ShaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 192699D6ED6BA36E5A8769C2 /* ShaderTests.swift */; };
+		43E8ACDCDC06EAD3352E5094 /* townsdef.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CD23520D3F0E17753A81012D /* townsdef.cpp */; };
+		4590DE96CBD7A369149965D2 /* SettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC0C87DAD1AB578F6354BAC2 /* SettingsModel.swift */; };
+		46A09A68413EE2E591B70BC1 /* MainMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FB906B89CF4C9FDA1E8589E /* MainMenu.swift */; };
+		4991E2A71F64E670AB8A4881 /* memaccess.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C9F715B70CF21EADC47967C5 /* memaccess.cpp */; };
+		4B567E65351DD8313B276AB2 /* MacWindowConnection.mm in Sources */ = {isa = PBXBuildFile; fileRef = 745D4C3675FF8A9053B39E78 /* MacWindowConnection.mm */; };
+		4C16119AEEAC291D2A18821C /* deviceutil.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8089B95C3404105D13B81474 /* deviceutil.cpp */; };
+		4CE37D273EBCDDF8E2B732AA /* cpputil.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2D498746145CE2D3D720292E /* cpputil.cpp */; };
+		4D8DF4D5CA67DF68534091E8 /* i486statesave.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 43CFF8B587DF355735F7C18F /* i486statesave.cpp */; };
+		4F97D893147BDEF3FCD95522 /* fssimplewindowcommon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EE81697B8F73F30B6BF0D286 /* fssimplewindowcommon.cpp */; };
+		517A97B63E55194322B00857 /* SettingsOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38D27B439F65A78651476F5A /* SettingsOptions.swift */; };
+		52E732F1C75AE7CB800B5FA5 /* i8251tosocket.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B5911C10825D9AA1B84D8DBA /* i8251tosocket.cpp */; };
+		530AFF6531225218CF57A568 /* 1232KB.c in Sources */ = {isa = PBXBuildFile; fileRef = EA00A17550D400889CB92F00 /* 1232KB.c */; };
+		53159E524191BC112C805346 /* GamePortDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239F4880049F27DF2D33C2F1 /* GamePortDevice.swift */; };
+		53E8B07795A8E84F8B78DF9E /* vndrv.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 90C4AA4FBDED645DBD3F3542 /* vndrv.cpp */; };
+		5618696600D1A34EA15D225F /* DisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642C2FBFE2622271FE0C085B /* DisplayView.swift */; };
+		5C616139851D00027A052DAC /* towns.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 6BF6D012802D529F62857CE2 /* towns.cpp */; };
+		5CE05755847D893A046A16FC /* StatusBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71184FB30FC6AD22C25DC90F /* StatusBarView.swift */; };
+		5CF08783DEDDA9DA715B2E11 /* ShaderPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CC571CE50DA4840C94BEF8 /* ShaderPreset.swift */; };
+		5E42EFB87DDCA7DE477B176B /* discimg.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A54CD1B2EBF078537DE1E516 /* discimg.cpp */; };
+		667EB536E0B64F40F015598C /* GamePortDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239F4880049F27DF2D33C2F1 /* GamePortDevice.swift */; };
+		6A9154D4BE3BEEF10C18AC1F /* device.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 80547118747EED23DBF69D29 /* device.cpp */; };
+		6F39E4DDF3A4A3C71347FE41 /* vgmrecorder_ym2203.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9C5F32B6DC4700D0A6194EFD /* vgmrecorder_ym2203.cpp */; };
+		719E13891313B813A9FA25B4 /* fssimplenowindow.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AD98061CED17FFD06A9E6CBC /* fssimplenowindow.cpp */; };
+		7230FE9FD5B3D685ADFEC668 /* i486garbage.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 85DCFFF65119650EBA773E23 /* i486garbage.cpp */; };
+		72455A8F782945916D86AD0A /* MainMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FB906B89CF4C9FDA1E8589E /* MainMenu.swift */; };
+		75369B374BBFDD31D6D9DE2D /* virtual_network.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 693893950D17B24D262A84E3 /* virtual_network.cpp */; };
+		789212A7D24AB08323F9B91B /* townsapp_dunmas.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7057B02D5C8EFCED19DEEC81 /* townsapp_dunmas.cpp */; };
+		79E5813177213CB8EFC4BD18 /* OpenEmuShaders in Frameworks */ = {isa = PBXBuildFile; productRef = 3A5FB247D1B0AEB03CB34298 /* OpenEmuShaders */; };
+		7E5E3209C5409E0BF07EF65C /* ysgamepad_macos_objc.m in Sources */ = {isa = PBXBuildFile; fileRef = C785128869E96F158F30694E /* ysgamepad_macos_objc.m */; };
+		80401A113528591B55751559 /* libTownsCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C7F1AD6D7BC8E84CE1E07D1C /* libTownsCore.a */; };
+		80954E91095E471D0F77A1A5 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A955A65FAB88B82B3BDB5DD /* AVFoundation.framework */; };
+		84F3515EEECBA759ED4F0D7A /* keytrans.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A9858D0E4237AF2E86B5CE50 /* keytrans.cpp */; };
+		852E27D581CB21387C0D8033 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A955A65FAB88B82B3BDB5DD /* AVFoundation.framework */; };
+		86E33F2DE1722C31C074063A /* townslineparser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E4A2C838E8DD1ED7F8D43265 /* townslineparser.cpp */; };
+		89FB48525A94A27E955411C6 /* i8251.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2CEBB96D6C25589F85174A64 /* i8251.cpp */; };
+		8A77BC11B4D78F03D79C9C85 /* townsstate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BDF38539071466D2A05601FF /* townsstate.cpp */; };
+		8B44E8A2AF4427198AE27FC8 /* FileCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EBCF546734D7056765FAE71 /* FileCommands.swift */; };
+		8E1FA3A384C167E696C0BA19 /* shaders in Resources */ = {isa = PBXBuildFile; fileRef = 4C77E5405BBAC28CDD89F3B3 /* shaders */; };
+		8E6C3CCF697329C38F54BACD /* ym2612.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C1B18B1DF546C821B61CF896 /* ym2612.cpp */; };
+		8F0FAF5AF886D078FC9088A2 /* vmbase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D695B55919F069400DD7353E /* vmbase.cpp */; };
+		8F4E3E36472D6CC05FCB6315 /* yssimplesound.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8D288EB2138F3787AC00C352 /* yssimplesound.cpp */; };
+		92E63A259776F19BEBD2B8E8 /* yssocket.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7E61E6FFDF06A78948EFEA9A /* yssocket.cpp */; };
+		949515AF199D732CD654DA42 /* StatusBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71184FB30FC6AD22C25DC90F /* StatusBarView.swift */; };
+		95799404F66A5920430A5224 /* townsapp_daikoukai2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8C689E60CD8E012B975CA588 /* townsapp_daikoukai2.cpp */; };
+		96D81E526ADDBFF48B8FB431 /* rf5c68.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 321698D7D2DBEEB629A647C0 /* rf5c68.cpp */; };
+		97308A7EB8691F29B1720E62 /* rex3586.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 63F2C4FF6EF964290E1FA41C /* rex3586.cpp */; };
+		991696A1B7CE298184E5D8D4 /* vgmrecorder_ym2612.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F581236275C7159FC78158D4 /* vgmrecorder_ym2612.cpp */; };
+		99B3BA36E68A3E795D3BBDCD /* 1440KB.c in Sources */ = {isa = PBXBuildFile; fileRef = 66BC9F7512E1E435092F6E85 /* 1440KB.c */; };
+		9C3992BFECEF09DB8847495E /* TownsProfileDocument.mm in Sources */ = {isa = PBXBuildFile; fileRef = 33194411EA11EF3794DD5D99 /* TownsProfileDocument.mm */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		9CA882F5DCB0726ABEDC5BA2 /* osinit_unix.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 02B6D79ECA869430B631912A /* osinit_unix.cpp */; };
+		9D72570B0687767C9018E79A /* miscutil.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 166A51BFBC41979188354AC7 /* miscutil.cpp */; };
+		9DA824D5A9F245730C589789 /* fdc.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 868497B14135011ABBC704D9 /* fdc.cpp */; };
+		9E498A1B861161DC0CB6297B /* i8253.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3C3652B97E1E86568E68E685 /* i8253.cpp */; };
+		9ED1823F25EC674A6DAF3814 /* vgmrecorder_rf5c68.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E34B13D248C140570F36BF6B /* vgmrecorder_rf5c68.cpp */; };
+		A05BD59A23B25D30643AF401 /* libTownsCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C7F1AD6D7BC8E84CE1E07D1C /* libTownsCore.a */; };
+		A34C515A18EA37CA89A33205 /* vgmrecorder.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B5E7FC8F215467B31F6B9CEF /* vgmrecorder.cpp */; };
+		A455E243B19B0A1983B830CB /* ShaderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CE33D32B38DF33699ADD318 /* ShaderManager.swift */; };
+		AD484948AD781DFBDBB8FE29 /* gameport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EE5A799402460F3825EA9251 /* gameport.cpp */; };
+		ADAECA8FE53FF727072292AB /* filesys_common.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 25AFF96F42BAA48B7A383111 /* filesys_common.cpp */; };
+		ADC57BFD478AABF853E464F1 /* 640KB.c in Sources */ = {isa = PBXBuildFile; fileRef = 0C516FF6D99534DB6C119989 /* 640KB.c */; };
+		AEE1009A18DC00B1E9C4FD2B /* crtcbase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 240A3EF29C55544B0ADF60F7 /* crtcbase.cpp */; };
+		AF45CDAEA136B744BAE4BD12 /* GameController.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3AD424EB8E3B2A4BF5FC5766 /* GameController.framework */; };
+		B313EB1BA1DC2BDF19238DC3 /* ysgamepad_macos.c in Sources */ = {isa = PBXBuildFile; fileRef = BBD40B9FBD9E2443B624A580 /* ysgamepad_macos.c */; };
+		B3DAC737CCFDAD842D75BB1E /* ActionMenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7578D63ECD14FC4A5006873A /* ActionMenuItem.swift */; };
+		B3F3B41CB20679E759F009DD /* ramrom.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 034BE5169BD62C8F837EA315 /* ramrom.cpp */; };
+		B50C2150FC3989340D9BBAC3 /* KeyMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA5F0B43388C5E1E451B0C70 /* KeyMap.swift */; };
+		B51FB52A5C31D9F4AF2AAF63 /* serialport.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 47EADE34B0A1F69062BD78E9 /* serialport.cpp */; };
+		B52512D1A543D576C0F9A8FB /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 573638755B606076BF462C15 /* Cocoa.framework */; };
+		B6DDE02BDB221BA5C91DC158 /* diskdrive.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E89A651553D5997BAF7C58F3 /* diskdrive.cpp */; };
+		B8CEF41003DA2BBBCDEE489A /* DisplayGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC30AB72293319261FD10A04 /* DisplayGeometryTests.swift */; };
+		B9CC10BDE1E5DE7E51534654 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1451F90A3C715E615C1D05F7 /* SettingsWindowController.swift */; };
+		BA17AA38875228DF4F0F09C4 /* TownsProfileDocument.mm in Sources */ = {isa = PBXBuildFile; fileRef = 33194411EA11EF3794DD5D99 /* TownsProfileDocument.mm */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		BA3462406F941BE629703DB9 /* SettingsFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1631D3ADB318BBF5D8722106 /* SettingsFields.swift */; };
+		BDF190796FC204C7AE07453E /* ActionMenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7578D63ECD14FC4A5006873A /* ActionMenuItem.swift */; };
+		BE2A1B69939D670AE96A711A /* empty.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7A1C6CF3DB3A1E6BE99351B1 /* empty.cpp */; };
+		BE8E87DA3AF8444693C159FB /* sjis2utf8.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EC7641CDF79643A463F139FE /* sjis2utf8.cpp */; };
+		C2ED208CBD9FB8E9AB7B25FF /* townsapp_ab2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC0D645A65C4059D4F8C10EC /* townsapp_ab2.cpp */; };
+		C3573EA3DF7129B2BAB97D5C /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 801D5753D2044BE22FAB2C39 /* SettingsTests.swift */; };
+		C3DB7C0A201A7BF268D457EA /* ShaderPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11CC571CE50DA4840C94BEF8 /* ShaderPreset.swift */; };
+		C5EF05F2365A384A17145F27 /* dmac.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 5F3915E87483FD18B93E2F09 /* dmac.cpp */; };
+		C842DE61E2B39E50FE52CE56 /* tgdrv.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E9C70CCA14C00A7E15AF7FED /* tgdrv.cpp */; };
+		C96D065988870A6DBFB5C83A /* i486debugmemaccess.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B459B1C6D23D82CEE94487A1 /* i486debugmemaccess.cpp */; };
+		CAF116FFE00C382AB13C277B /* vgmrecorder_ay8910.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4A19CE9CF6F324CF010F4410 /* vgmrecorder_ay8910.cpp */; };
+		CBF78BB19E934389FCBB1DAA /* townscommandutil.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4735D03C648A7F14A01FF6C6 /* townscommandutil.cpp */; };
+		CDD04102AF0891B8837F7C39 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69C23F5948DB70D307CED71 /* SettingsView.swift */; };
+		CE40C745214EE299D41E6104 /* d77.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E5554E00D8569F7DE70A87DD /* d77.cpp */; };
+		CEE98D15C666E12387D81E95 /* keyboard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ECBB59EEC19A8D429B4EB765 /* keyboard.cpp */; };
+		D004D39099EEF559AC17CDF7 /* filesys_unix.cpp in Sources */ = {isa = PBXBuildFile; fileRef = FD2DAD3CFF20101A4408CF7F /* filesys_unix.cpp */; };
+		D0810342C1C166706484AD6E /* timer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A377990252709C6A155BA6B0 /* timer.cpp */; };
+		D3EC0002DB45C963D787A1DF /* physmem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C05A824AE6306CE86F18F5FE /* physmem.cpp */; };
+		D466DEDBDFF93E724D892F5C /* midi_interface.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 46EF26FC8F66E8CEB5F588B9 /* midi_interface.cpp */; };
+		D75CEB760DFE9BEB502C24F2 /* shaders in Resources */ = {isa = PBXBuildFile; fileRef = 4C77E5405BBAC28CDD89F3B3 /* shaders */; };
+		D8F2AEADB6497E1251D3966B /* townsoptions.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2BF9BFD2FD91416835707131 /* townsoptions.cpp */; };
+		D9B36FE8A718B48E36230657 /* i486operand.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F2A1F1D99B3DFF70AB75C63D /* i486operand.cpp */; };
+		DA1180AC5A7D58EF556AFEF1 /* i486symtable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CAEC2BEEEC006FA5D33A6FF6 /* i486symtable.cpp */; };
+		DE1733C2C3273058FE7E93DB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1B86002AF67D9A8F8B00C376 /* Assets.xcassets */; };
+		DE87E8B7338CEEDC03B8FBCE /* TownsVirtualMachineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123145B68FF6F78275E91B3B /* TownsVirtualMachineTests.swift */; };
+		DEF8D956B499BA1C09D2279B /* ysgamepad.c in Sources */ = {isa = PBXBuildFile; fileRef = 28E02AB6C2721007500E80BE /* ysgamepad.c */; };
+		E019F28BE9E2548649D74A8D /* yspng.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0280E1D3F8C739EC41DA0F1E /* yspng.cpp */; };
+		E1BAF8B9F7FCE383A7F416ED /* lineparser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB91DE31F24BE2F0EE752106 /* lineparser.cpp */; };
+		E4BD354F2EE474A38E93993B /* midi_implement.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BC485FC7DE086B8315019473 /* midi_implement.cpp */; };
+		E4C3F57624BAF90DF9CB486F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5D09C2D86A4E882760452D9D /* Localizable.xcstrings */; };
+		EA449C3A4FE5F21344097A89 /* eventlog.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4D471643C5B6335EFD9B57F6 /* eventlog.cpp */; };
+		EA7874706EBB299929BED0B1 /* i486.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C45BA4F51E602049B38E7B13 /* i486.cpp */; };
+		ECB24B36C405651403017056 /* pic.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 4A2D6B452824841FFAF0D529 /* pic.cpp */; };
+		EDEE5CDF80ED65451CEABA1B /* townstips.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B595A95AB36122993E190B4F /* townstips.cpp */; };
+		F6C540BBAACEBF6B97488C86 /* memcard.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BA2CA52597741FA21F7560C8 /* memcard.cpp */; };
+		F710F59A76F17372B309B3F0 /* FileCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EBCF546734D7056765FAE71 /* FileCommands.swift */; };
+		F7FAE7D96CD67B78F64272B6 /* TownsVirtualMachine.mm in Sources */ = {isa = PBXBuildFile; fileRef = 081133976711562A90DD116A /* TownsVirtualMachine.mm */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		F806EBF3159DF3B9DBD336BB /* townsprofile.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B04AEEF0D849F325BFEE21F7 /* townsprofile.cpp */; };
+		F85E4AC8B3ABEE7E27F01AE4 /* yssimplesound_macosx_objc.m in Sources */ = {isa = PBXBuildFile; fileRef = 6D6BA91FD3A387839DFCD36C /* yssimplesound_macosx_objc.m */; };
+		FA6EC58DA5278A69394DA1EB /* i486debugVxD.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 7F3440A282E03F01C0B3892D /* i486debugVxD.cpp */; };
+		FC252017C8B9DBAEDA79B0FB /* townsio.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2A702F55B9A7C1714796AE19 /* townsio.cpp */; };
+		FCEFBF090AED326D5FD7AA66 /* MainMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5BF2BA164C1EDB3DDFBF39C /* MainMenuTests.swift */; };
+		FEB042CCC0D4AC96FE206C61 /* inout.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 025FE62DE432616A3E383977 /* inout.cpp */; };
+		FFD3733B0C40E3BDF8433AB4 /* midi.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 9835BD6AFC97C8E27AC05ED2 /* midi.cpp */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		03CD5FDC5D89051D732B1FEE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4429892D0E08BF2447FD4001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0D7138A1D97B49FA3DE9308A;
+			remoteInfo = TownsCore;
+		};
+		E35836985C5D38EF8BCD4CE7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4429892D0E08BF2447FD4001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0D7138A1D97B49FA3DE9308A;
+			remoteInfo = TownsCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		025FE62DE432616A3E383977 /* inout.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = inout.cpp; sourceTree = "<group>"; };
+		0280E1D3F8C739EC41DA0F1E /* yspng.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = yspng.cpp; sourceTree = "<group>"; };
+		02B6D79ECA869430B631912A /* osinit_unix.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = osinit_unix.cpp; sourceTree = "<group>"; };
+		034BE5169BD62C8F837EA315 /* ramrom.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ramrom.cpp; sourceTree = "<group>"; };
+		081133976711562A90DD116A /* TownsVirtualMachine.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = TownsVirtualMachine.mm; sourceTree = "<group>"; };
+		0925ACF448A5CE5AF4DFB657 /* scsi.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = scsi.cpp; sourceTree = "<group>"; };
+		0C516FF6D99534DB6C119989 /* 640KB.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = 640KB.c; sourceTree = "<group>"; };
+		0CE33D32B38DF33699ADD318 /* ShaderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderManager.swift; sourceTree = "<group>"; };
+		0D6591E6BC94CD3480B955A2 /* real_network.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = real_network.cpp; sourceTree = "<group>"; };
+		11C2EA224B8F02851393705D /* CoreRegressionTests.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = CoreRegressionTests.mm; sourceTree = "<group>"; };
+		11CC571CE50DA4840C94BEF8 /* ShaderPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderPreset.swift; sourceTree = "<group>"; };
+		123145B68FF6F78275E91B3B /* TownsVirtualMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TownsVirtualMachineTests.swift; sourceTree = "<group>"; };
+		1426D8F2338752091319D3CA /* diskimg.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = diskimg.cpp; sourceTree = "<group>"; };
+		1451F90A3C715E615C1D05F7 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		1631D3ADB318BBF5D8722106 /* SettingsFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsFields.swift; sourceTree = "<group>"; };
+		166A51BFBC41979188354AC7 /* miscutil.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = miscutil.cpp; sourceTree = "<group>"; };
+		192699D6ED6BA36E5A8769C2 /* ShaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderTests.swift; sourceTree = "<group>"; };
+		1A955A65FAB88B82B3BDB5DD /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		1B86002AF67D9A8F8B00C376 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		239F4880049F27DF2D33C2F1 /* GamePortDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamePortDevice.swift; sourceTree = "<group>"; };
+		24067A7EC1293103EB92AD9A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		240A3EF29C55544B0ADF60F7 /* crtcbase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = crtcbase.cpp; sourceTree = "<group>"; };
+		25AFF96F42BAA48B7A383111 /* filesys_common.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = filesys_common.cpp; sourceTree = "<group>"; };
+		26D146FCB55236C21FCDB22A /* cdrom.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = cdrom.cpp; sourceTree = "<group>"; };
+		28E02AB6C2721007500E80BE /* ysgamepad.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ysgamepad.c; sourceTree = "<group>"; };
+		2A702F55B9A7C1714796AE19 /* townsio.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsio.cpp; sourceTree = "<group>"; };
+		2BF9BFD2FD91416835707131 /* townsoptions.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsoptions.cpp; sourceTree = "<group>"; };
+		2CEBB96D6C25589F85174A64 /* i8251.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i8251.cpp; sourceTree = "<group>"; };
+		2D498746145CE2D3D720292E /* cpputil.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = cpputil.cpp; sourceTree = "<group>"; };
+		321698D7D2DBEEB629A647C0 /* rf5c68.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = rf5c68.cpp; sourceTree = "<group>"; };
+		33194411EA11EF3794DD5D99 /* TownsProfileDocument.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = TownsProfileDocument.mm; sourceTree = "<group>"; };
+		35697E1D4C545EB7CD792E0C /* i486debug.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486debug.cpp; sourceTree = "<group>"; };
+		38D27B439F65A78651476F5A /* SettingsOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsOptions.swift; sourceTree = "<group>"; };
+		39DF6BCD5A06CDADA0BF0914 /* highrespcm.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = highrespcm.cpp; sourceTree = "<group>"; };
+		3AD424EB8E3B2A4BF5FC5766 /* GameController.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameController.framework; path = System/Library/Frameworks/GameController.framework; sourceTree = SDKROOT; };
+		3C3652B97E1E86568E68E685 /* i8253.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i8253.cpp; sourceTree = "<group>"; };
+		3E2989B2E5B647F342D24C10 /* rtc.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = rtc.cpp; sourceTree = "<group>"; };
+		43CFF8B587DF355735F7C18F /* i486statesave.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486statesave.cpp; sourceTree = "<group>"; };
+		46597DD485BDBAA2C7615B64 /* yssimplesound_macosx_cpp.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = yssimplesound_macosx_cpp.cpp; sourceTree = "<group>"; };
+		46EF26FC8F66E8CEB5F588B9 /* midi_interface.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = midi_interface.cpp; sourceTree = "<group>"; };
+		4735D03C648A7F14A01FF6C6 /* townscommandutil.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townscommandutil.cpp; sourceTree = "<group>"; };
+		47EADE34B0A1F69062BD78E9 /* serialport.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = serialport.cpp; sourceTree = "<group>"; };
+		4A19CE9CF6F324CF010F4410 /* vgmrecorder_ay8910.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = vgmrecorder_ay8910.cpp; sourceTree = "<group>"; };
+		4A2D6B452824841FFAF0D529 /* pic.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = pic.cpp; sourceTree = "<group>"; };
+		4AC9270C2237768544EE53D2 /* i486inst.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486inst.cpp; sourceTree = "<group>"; };
+		4C77E5405BBAC28CDD89F3B3 /* shaders */ = {isa = PBXFileReference; lastKnownFileType = folder; name = shaders; path = macos/Resources/shaders; sourceTree = SOURCE_ROOT; };
+		4D471643C5B6335EFD9B57F6 /* eventlog.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = eventlog.cpp; sourceTree = "<group>"; };
+		521ED8B29F406D1A95664F32 /* cheapmath.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = cheapmath.cpp; sourceTree = "<group>"; };
+		573638755B606076BF462C15 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		5D09C2D86A4E882760452D9D /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		5F3915E87483FD18B93E2F09 /* dmac.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = dmac.cpp; sourceTree = "<group>"; };
+		60DB7F025E6625B1C97769D3 /* i487.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i487.cpp; sourceTree = "<group>"; };
+		63C4C45FF978016165BC69C9 /* fmt3631.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = fmt3631.cpp; sourceTree = "<group>"; };
+		63F2C4FF6EF964290E1FA41C /* rex3586.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = rex3586.cpp; sourceTree = "<group>"; };
+		642C2FBFE2622271FE0C085B /* DisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayView.swift; sourceTree = "<group>"; };
+		66BC9F7512E1E435092F6E85 /* 1440KB.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = 1440KB.c; sourceTree = "<group>"; };
+		68C732DCA287DC9F7DF2C050 /* cpu.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = cpu.cpp; sourceTree = "<group>"; };
+		693893950D17B24D262A84E3 /* virtual_network.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = virtual_network.cpp; sourceTree = "<group>"; };
+		6BF6D012802D529F62857CE2 /* towns.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = towns.cpp; sourceTree = "<group>"; };
+		6D0136C0D6337C34A738AD98 /* townsthread.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsthread.cpp; sourceTree = "<group>"; };
+		6D6BA91FD3A387839DFCD36C /* yssimplesound_macosx_objc.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = yssimplesound_macosx_objc.m; sourceTree = "<group>"; };
+		7057B02D5C8EFCED19DEEC81 /* townsapp_dunmas.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsapp_dunmas.cpp; sourceTree = "<group>"; };
+		71184FB30FC6AD22C25DC90F /* StatusBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarView.swift; sourceTree = "<group>"; };
+		745D4C3675FF8A9053B39E78 /* MacWindowConnection.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MacWindowConnection.mm; sourceTree = "<group>"; };
+		7578D63ECD14FC4A5006873A /* ActionMenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionMenuItem.swift; sourceTree = "<group>"; };
+		79BAFBF26454FCECEB40C6CD /* townsargv.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsargv.cpp; sourceTree = "<group>"; };
+		7A1C6CF3DB3A1E6BE99351B1 /* empty.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = empty.cpp; sourceTree = "<group>"; };
+		7C0B17CED8D978023F59EF6B /* townscmos.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townscmos.cpp; sourceTree = "<group>"; };
+		7C1C2A52087DC4BB7523537F /* outside_world.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = outside_world.cpp; sourceTree = "<group>"; };
+		7DCBFBA4363302E68E7627E7 /* cyberstick.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = cyberstick.cpp; sourceTree = "<group>"; };
+		7DD39E1590607B21C3571DA6 /* fssimplewindow_connection.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = fssimplewindow_connection.cpp; sourceTree = "<group>"; };
+		7E61E6FFDF06A78948EFEA9A /* yssocket.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = yssocket.cpp; sourceTree = "<group>"; };
+		7F3440A282E03F01C0B3892D /* i486debugVxD.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486debugVxD.cpp; sourceTree = "<group>"; };
+		7FB906B89CF4C9FDA1E8589E /* MainMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenu.swift; sourceTree = "<group>"; };
+		801D5753D2044BE22FAB2C39 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
+		80547118747EED23DBF69D29 /* device.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = device.cpp; sourceTree = "<group>"; };
+		8089B95C3404105D13B81474 /* deviceutil.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = deviceutil.cpp; sourceTree = "<group>"; };
+		85DCFFF65119650EBA773E23 /* i486garbage.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486garbage.cpp; sourceTree = "<group>"; };
+		868497B14135011ABBC704D9 /* fdc.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = fdc.cpp; sourceTree = "<group>"; };
+		8C689E60CD8E012B975CA588 /* townsapp_daikoukai2.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsapp_daikoukai2.cpp; sourceTree = "<group>"; };
+		8D288EB2138F3787AC00C352 /* yssimplesound.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = yssimplesound.cpp; sourceTree = "<group>"; };
+		9092DB50A8A994AB59AF942F /* townsapp_daikoukai.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsapp_daikoukai.cpp; sourceTree = "<group>"; };
+		90C4AA4FBDED645DBD3F3542 /* vndrv.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = vndrv.cpp; sourceTree = "<group>"; };
+		97A3AA6689A7B895C89D1597 /* d77ext.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = d77ext.cpp; sourceTree = "<group>"; };
+		9835BD6AFC97C8E27AC05ED2 /* midi.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = midi.cpp; sourceTree = "<group>"; };
+		9C5F32B6DC4700D0A6194EFD /* vgmrecorder_ym2203.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = vgmrecorder_ym2203.cpp; sourceTree = "<group>"; };
+		9D01D12C736450992E56DDCA /* Sanitizers.xctestplan */ = {isa = PBXFileReference; path = Sanitizers.xctestplan; sourceTree = "<group>"; };
+		9D119F6EA404AB58E4ADA8B4 /* sound.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = sound.cpp; sourceTree = "<group>"; };
+		9DF60E0AE537C8AA8528CE10 /* townscommand.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townscommand.cpp; sourceTree = "<group>"; };
+		9EBCF546734D7056765FAE71 /* FileCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileCommands.swift; sourceTree = "<group>"; };
+		9FD177C3B97D0C9E2B95820B /* Tsugaru.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tsugaru.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A010F04F9267DE9926BD860D /* EmulatorWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmulatorWindowController.swift; sourceTree = "<group>"; };
+		A377990252709C6A155BA6B0 /* timer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = timer.cpp; sourceTree = "<group>"; };
+		A54CD1B2EBF078537DE1E516 /* discimg.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = discimg.cpp; sourceTree = "<group>"; };
+		A75222969D15FEAEBC33CAD1 /* townsparam.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsparam.cpp; sourceTree = "<group>"; };
+		A978969A025D41F2A95FFCDE /* icons.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = icons.cpp; sourceTree = "<group>"; };
+		A9858D0E4237AF2E86B5CE50 /* keytrans.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = keytrans.cpp; sourceTree = "<group>"; };
+		AB91DE31F24BE2F0EE752106 /* lineparser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = lineparser.cpp; sourceTree = "<group>"; };
+		AB9AADDF12ECA37B38780B3D /* townsvmif.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsvmif.cpp; sourceTree = "<group>"; };
+		AC0D645A65C4059D4F8C10EC /* townsapp_ab2.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsapp_ab2.cpp; sourceTree = "<group>"; };
+		AC30AB72293319261FD10A04 /* DisplayGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayGeometryTests.swift; sourceTree = "<group>"; };
+		AD98061CED17FFD06A9E6CBC /* fssimplenowindow.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = fssimplenowindow.cpp; sourceTree = "<group>"; };
+		B04AEEF0D849F325BFEE21F7 /* townsprofile.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsprofile.cpp; sourceTree = "<group>"; };
+		B1F4C6E51A0255AB262A12DC /* TownsProfileDocument+Core.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TownsProfileDocument+Core.h"; sourceTree = "<group>"; };
+		B3A040FA6EC7F7029430E9C9 /* TsugaruTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TsugaruTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B459B1C6D23D82CEE94487A1 /* i486debugmemaccess.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486debugmemaccess.cpp; sourceTree = "<group>"; };
+		B49A8C97CC82D849A6F7349C /* sprite.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = sprite.cpp; sourceTree = "<group>"; };
+		B5911C10825D9AA1B84D8DBA /* i8251tosocket.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i8251tosocket.cpp; sourceTree = "<group>"; };
+		B595A95AB36122993E190B4F /* townstips.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townstips.cpp; sourceTree = "<group>"; };
+		B5BF2BA164C1EDB3DDFBF39C /* MainMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainMenuTests.swift; sourceTree = "<group>"; };
+		B5E7FC8F215467B31F6B9CEF /* vgmrecorder.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = vgmrecorder.cpp; sourceTree = "<group>"; };
+		B69C23F5948DB70D307CED71 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		BA2CA52597741FA21F7560C8 /* memcard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = memcard.cpp; sourceTree = "<group>"; };
+		BAEA8E93FB066186255DFAAF /* TownsProfileDocument.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TownsProfileDocument.h; sourceTree = "<group>"; };
+		BBD40B9FBD9E2443B624A580 /* ysgamepad_macos.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ysgamepad_macos.c; sourceTree = "<group>"; };
+		BC485FC7DE086B8315019473 /* midi_implement.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = midi_implement.cpp; sourceTree = "<group>"; };
+		BDF38539071466D2A05601FF /* townsstate.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsstate.cpp; sourceTree = "<group>"; };
+		BF0E09AF837ED745A9FF3148 /* tbiosid.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = tbiosid.cpp; sourceTree = "<group>"; };
+		C05A824AE6306CE86F18F5FE /* physmem.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = physmem.cpp; sourceTree = "<group>"; };
+		C1B18B1DF546C821B61CF896 /* ym2612.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ym2612.cpp; sourceTree = "<group>"; };
+		C45BA4F51E602049B38E7B13 /* i486.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486.cpp; sourceTree = "<group>"; };
+		C785128869E96F158F30694E /* ysgamepad_macos_objc.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ysgamepad_macos_objc.m; sourceTree = "<group>"; };
+		C7B43532B042058A4877A8AC /* ym2612wave.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ym2612wave.cpp; sourceTree = "<group>"; };
+		C7F1AD6D7BC8E84CE1E07D1C /* libTownsCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libTownsCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		C9F715B70CF21EADC47967C5 /* memaccess.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = memaccess.cpp; sourceTree = "<group>"; };
+		CA5F0B43388C5E1E451B0C70 /* KeyMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyMap.swift; sourceTree = "<group>"; };
+		CAEC2BEEEC006FA5D33A6FF6 /* i486symtable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486symtable.cpp; sourceTree = "<group>"; };
+		CD23520D3F0E17753A81012D /* townsdef.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsdef.cpp; sourceTree = "<group>"; };
+		CDC3F36FDCF4B17F572240FD /* TownsVirtualMachine.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TownsVirtualMachine.h; sourceTree = "<group>"; };
+		D00BAFC30D1D051F0371B68E /* crtc.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = crtc.cpp; sourceTree = "<group>"; };
+		D1664C892DCB8A5F1EA84FA8 /* 720KB.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = 720KB.c; sourceTree = "<group>"; };
+		D695B55919F069400DD7353E /* vmbase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = vmbase.cpp; sourceTree = "<group>"; };
+		D78B9D7210117CC101F32431 /* Tsugaru-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Tsugaru-Bridging-Header.h"; sourceTree = "<group>"; };
+		D7F55D794C4EE9B08A73F05B /* i486symtableexp.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486symtableexp.cpp; sourceTree = "<group>"; };
+		DA326C7E01746F53E5B22AC3 /* yspngenc.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = yspngenc.cpp; sourceTree = "<group>"; };
+		DC0C87DAD1AB578F6354BAC2 /* SettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsModel.swift; sourceTree = "<group>"; };
+		E34B13D248C140570F36BF6B /* vgmrecorder_rf5c68.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = vgmrecorder_rf5c68.cpp; sourceTree = "<group>"; };
+		E43620DB79B6853969146753 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		E4A2C838E8DD1ED7F8D43265 /* townslineparser.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townslineparser.cpp; sourceTree = "<group>"; };
+		E5554E00D8569F7DE70A87DD /* d77.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = d77.cpp; sourceTree = "<group>"; };
+		E6D3528C631A230948D307AE /* render.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = render.cpp; sourceTree = "<group>"; };
+		E89A651553D5997BAF7C58F3 /* diskdrive.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = diskdrive.cpp; sourceTree = "<group>"; };
+		E9C70CCA14C00A7E15AF7FED /* tgdrv.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = tgdrv.cpp; sourceTree = "<group>"; };
+		EA00A17550D400889CB92F00 /* 1232KB.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = 1232KB.c; sourceTree = "<group>"; };
+		EC7641CDF79643A463F139FE /* sjis2utf8.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = sjis2utf8.cpp; sourceTree = "<group>"; };
+		ECBB59EEC19A8D429B4EB765 /* keyboard.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = keyboard.cpp; sourceTree = "<group>"; };
+		EE5A799402460F3825EA9251 /* gameport.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = gameport.cpp; sourceTree = "<group>"; };
+		EE81697B8F73F30B6BF0D286 /* fssimplewindowcommon.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = fssimplewindowcommon.cpp; sourceTree = "<group>"; };
+		F2A1F1D99B3DFF70AB75C63D /* i486operand.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = i486operand.cpp; sourceTree = "<group>"; };
+		F581236275C7159FC78158D4 /* vgmrecorder_ym2612.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = vgmrecorder_ym2612.cpp; sourceTree = "<group>"; };
+		F6DC7DC67CCE0C609CD8B746 /* townsmap.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = townsmap.cpp; sourceTree = "<group>"; };
+		FD2DAD3CFF20101A4408CF7F /* filesys_unix.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = filesys_unix.cpp; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		27903BC40F5DFAD79226EC13 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A05BD59A23B25D30643AF401 /* libTownsCore.a in Frameworks */,
+				79E5813177213CB8EFC4BD18 /* OpenEmuShaders in Frameworks */,
+				852E27D581CB21387C0D8033 /* AVFoundation.framework in Frameworks */,
+				AF45CDAEA136B744BAE4BD12 /* GameController.framework in Frameworks */,
+				B52512D1A543D576C0F9A8FB /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		94BE1C9CF61564FDDD0761AC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				80401A113528591B55751559 /* libTownsCore.a in Frameworks */,
+				0ED1FEE97D71350FE283904E /* OpenEmuShaders in Frameworks */,
+				80954E91095E471D0F77A1A5 /* AVFoundation.framework in Frameworks */,
+				22306A21683D0F529CE43F21 /* GameController.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0573A7305C13766446EADE68 /* tgdrv */ = {
+			isa = PBXGroup;
+			children = (
+				E9C70CCA14C00A7E15AF7FED /* tgdrv.cpp */,
+			);
+			path = tgdrv;
+			sourceTree = "<group>";
+		};
+		07846E94E44FA3304AC7DB7B /* yspng */ = {
+			isa = PBXGroup;
+			children = (
+				0280E1D3F8C739EC41DA0F1E /* yspng.cpp */,
+				DA326C7E01746F53E5B22AC3 /* yspngenc.cpp */,
+			);
+			path = yspng;
+			sourceTree = "<group>";
+		};
+		095FCAAF0AD6772463F7E476 /* gamepad */ = {
+			isa = PBXGroup;
+			children = (
+				28E02AB6C2721007500E80BE /* ysgamepad.c */,
+				0E9F5C96476AC35A51E0E7E7 /* macos */,
+			);
+			path = gamepad;
+			sourceTree = "<group>";
+		};
+		0E9F5C96476AC35A51E0E7E7 /* macos */ = {
+			isa = PBXGroup;
+			children = (
+				C785128869E96F158F30694E /* ysgamepad_macos_objc.m */,
+				BBD40B9FBD9E2443B624A580 /* ysgamepad_macos.c */,
+			);
+			path = macos;
+			sourceTree = "<group>";
+		};
+		1106C28924FEFC2CD49173F5 /* eventlog */ = {
+			isa = PBXGroup;
+			children = (
+				4D471643C5B6335EFD9B57F6 /* eventlog.cpp */,
+			);
+			path = eventlog;
+			sourceTree = "<group>";
+		};
+		12CAD3591FDD3267A782F66B /* macosx */ = {
+			isa = PBXGroup;
+			children = (
+				46597DD485BDBAA2C7615B64 /* yssimplesound_macosx_cpp.cpp */,
+				6D6BA91FD3A387839DFCD36C /* yssimplesound_macosx_objc.m */,
+			);
+			path = macosx;
+			sourceTree = "<group>";
+		};
+		157E819BF985C741B3E475CB /* src */ = {
+			isa = PBXGroup;
+			children = (
+				7E61E6FFDF06A78948EFEA9A /* yssocket.cpp */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		18E227B6C56B4DFE65C280E0 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				7578D63ECD14FC4A5006873A /* ActionMenuItem.swift */,
+				24067A7EC1293103EB92AD9A /* AppDelegate.swift */,
+				A010F04F9267DE9926BD860D /* EmulatorWindowController.swift */,
+				9EBCF546734D7056765FAE71 /* FileCommands.swift */,
+				239F4880049F27DF2D33C2F1 /* GamePortDevice.swift */,
+				E43620DB79B6853969146753 /* main.swift */,
+				7FB906B89CF4C9FDA1E8589E /* MainMenu.swift */,
+				A09149106F36B5D2BEFC65C3 /* Settings */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		1A8D4F23F2C94863620C6982 /* serialport */ = {
+			isa = PBXGroup;
+			children = (
+				47EADE34B0A1F69062BD78E9 /* serialport.cpp */,
+			);
+			path = serialport;
+			sourceTree = "<group>";
+		};
+		1BFBFD9226DE56679A8E7E63 /* highrespcm */ = {
+			isa = PBXGroup;
+			children = (
+				39DF6BCD5A06CDADA0BF0914 /* highrespcm.cpp */,
+			);
+			path = highrespcm;
+			sourceTree = "<group>";
+		};
+		1F60E28FB472162D8092B1C5 /* discimg */ = {
+			isa = PBXGroup;
+			children = (
+				A54CD1B2EBF078537DE1E516 /* discimg.cpp */,
+			);
+			path = discimg;
+			sourceTree = "<group>";
+		};
+		236BCF45B055133EC82E131D /* dmac */ = {
+			isa = PBXGroup;
+			children = (
+				5F3915E87483FD18B93E2F09 /* dmac.cpp */,
+			);
+			path = dmac;
+			sourceTree = "<group>";
+		};
+		262ACC5646BEC6AFF6416432 /* macos */ = {
+			isa = PBXGroup;
+			children = (
+				18E227B6C56B4DFE65C280E0 /* App */,
+				9435B9702F79E4164C621D01 /* Bridge */,
+				BEADCCD52BCA3C1DDCBDF95B /* Display */,
+				4D83BBDD4AC0B97B1EFAB341 /* Resources */,
+				A6187FDD9052F996D08CC1FD /* Tests */,
+			);
+			path = macos;
+			sourceTree = "<group>";
+		};
+		28430F690320540D37C50C8B /* yssocket */ = {
+			isa = PBXGroup;
+			children = (
+				157E819BF985C741B3E475CB /* src */,
+			);
+			path = yssocket;
+			sourceTree = "<group>";
+		};
+		2C2C9BC96F63590772A5C855 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C7F1AD6D7BC8E84CE1E07D1C /* libTownsCore.a */,
+				9FD177C3B97D0C9E2B95820B /* Tsugaru.app */,
+				B3A040FA6EC7F7029430E9C9 /* TsugaruTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3352952915A478D79BE8A26C /* d77 */ = {
+			isa = PBXGroup;
+			children = (
+				E5554E00D8569F7DE70A87DD /* d77.cpp */,
+				97A3AA6689A7B895C89D1597 /* d77ext.cpp */,
+			);
+			path = d77;
+			sourceTree = "<group>";
+		};
+		379226323E6C4D162C9F2765 /* pic */ = {
+			isa = PBXGroup;
+			children = (
+				4A2D6B452824841FFAF0D529 /* pic.cpp */,
+			);
+			path = pic;
+			sourceTree = "<group>";
+		};
+		38C1FF5F6E1FD3B881D1740D /* cdrom */ = {
+			isa = PBXGroup;
+			children = (
+				26D146FCB55236C21FCDB22A /* cdrom.cpp */,
+			);
+			path = cdrom;
+			sourceTree = "<group>";
+		};
+		40BAF4057D143BB8A60BF457 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				7A1C6CF3DB3A1E6BE99351B1 /* empty.cpp */,
+				8D288EB2138F3787AC00C352 /* yssimplesound.cpp */,
+				12CAD3591FDD3267A782F66B /* macosx */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		41AAA2CC3E9C742057676AB5 /* townsparam */ = {
+			isa = PBXGroup;
+			children = (
+				2BF9BFD2FD91416835707131 /* townsoptions.cpp */,
+				A75222969D15FEAEBC33CAD1 /* townsparam.cpp */,
+				B04AEEF0D849F325BFEE21F7 /* townsprofile.cpp */,
+			);
+			path = townsparam;
+			sourceTree = "<group>";
+		};
+		43FD1C69B4D62A0A24F31376 /* osinit */ = {
+			isa = PBXGroup;
+			children = (
+				02B6D79ECA869430B631912A /* osinit_unix.cpp */,
+			);
+			path = osinit;
+			sourceTree = "<group>";
+		};
+		487166CB1BA1A34E3804D8A9 /* townsdef */ = {
+			isa = PBXGroup;
+			children = (
+				CD23520D3F0E17753A81012D /* townsdef.cpp */,
+				F6DC7DC67CCE0C609CD8B746 /* townsmap.cpp */,
+			);
+			path = townsdef;
+			sourceTree = "<group>";
+		};
+		4D83BBDD4AC0B97B1EFAB341 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				1B86002AF67D9A8F8B00C376 /* Assets.xcassets */,
+				5D09C2D86A4E882760452D9D /* Localizable.xcstrings */,
+				4C77E5405BBAC28CDD89F3B3 /* shaders */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		4F4B3CA5CFBA97804BFA1794 /* i8253 */ = {
+			isa = PBXGroup;
+			children = (
+				3C3652B97E1E86568E68E685 /* i8253.cpp */,
+			);
+			path = i8253;
+			sourceTree = "<group>";
+		};
+		4FF183D53CFA166E37AA8C57 /* crtc */ = {
+			isa = PBXGroup;
+			children = (
+				D00BAFC30D1D051F0371B68E /* crtc.cpp */,
+				240A3EF29C55544B0ADF60F7 /* crtcbase.cpp */,
+				63C4C45FF978016165BC69C9 /* fmt3631.cpp */,
+			);
+			path = crtc;
+			sourceTree = "<group>";
+		};
+		55588EDA57C37E4155CB0547 /* timer */ = {
+			isa = PBXGroup;
+			children = (
+				A377990252709C6A155BA6B0 /* timer.cpp */,
+			);
+			path = timer;
+			sourceTree = "<group>";
+		};
+		5AF012DC626E7C5A452DE7AA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				1A955A65FAB88B82B3BDB5DD /* AVFoundation.framework */,
+				573638755B606076BF462C15 /* Cocoa.framework */,
+				3AD424EB8E3B2A4BF5FC5766 /* GameController.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		5B1BA4CE53AC2DD7B9B4F47D /* midi */ = {
+			isa = PBXGroup;
+			children = (
+				46EF26FC8F66E8CEB5F588B9 /* midi_interface.cpp */,
+				DA47847AE101E17569DEBA05 /* null */,
+			);
+			path = midi;
+			sourceTree = "<group>";
+		};
+		5F08AD40903665ECF3D89E8A /* src */ = {
+			isa = PBXGroup;
+			children = (
+				61C274106940F6555EEE153B /* cheapmath */,
+				D492A893EDA128C649E94D6A /* cpputil */,
+				8D8C8CF0312C850D43D64F03 /* cpu */,
+				775031DDA47F38841EBC88CA /* device */,
+				1F60E28FB472162D8092B1C5 /* discimg */,
+				830EB0CA8729F9D556456BF8 /* diskdrive */,
+				81EB3CADDF4F12A5C25DB276 /* diskimg */,
+				AB578FFC8D54603B7D96241A /* externals */,
+				E9B3E51C1775A1CB4B2641A3 /* i8251 */,
+				C504D1FE4504E68074A97380 /* i8251_to_socket */,
+				4F4B3CA5CFBA97804BFA1794 /* i8253 */,
+				8053B0211FC4DD87391A06E3 /* inout */,
+				EE109E4C6E34B5830B2818CC /* lineparser */,
+				6C5431A6F88912DE7CD40232 /* main_cui */,
+				9914F39D6E77EE22C8878D79 /* miscutil */,
+				7AF5888C851E434491F3256A /* osdependent */,
+				E63F6D39FAFE7F0859B82841 /* ramrom */,
+				82758F89F25EC26FA31189B0 /* rf5c68 */,
+				690135B5DDF66D4FD37F584C /* towns */,
+				FC6FE5EB957AAC4E99968074 /* vgmrecorder */,
+				B576A92BE227C12090CA4D77 /* vmbase */,
+				8685BF4DEB5EC56466F2DD7D /* ym2612 */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		61C274106940F6555EEE153B /* cheapmath */ = {
+			isa = PBXGroup;
+			children = (
+				521ED8B29F406D1A95664F32 /* cheapmath.cpp */,
+			);
+			path = cheapmath;
+			sourceTree = "<group>";
+		};
+		61D4F8B632D3316BD5598AB3 /* render */ = {
+			isa = PBXGroup;
+			children = (
+				E6D3528C631A230948D307AE /* render.cpp */,
+			);
+			path = render;
+			sourceTree = "<group>";
+		};
+		6302DC3754EC64BB526398C3 /* townstips */ = {
+			isa = PBXGroup;
+			children = (
+				B595A95AB36122993E190B4F /* townstips.cpp */,
+			);
+			path = townstips;
+			sourceTree = "<group>";
+		};
+		64601514FAD713AE4C461623 /* sound */ = {
+			isa = PBXGroup;
+			children = (
+				9D119F6EA404AB58E4ADA8B4 /* sound.cpp */,
+			);
+			path = sound;
+			sourceTree = "<group>";
+		};
+		690135B5DDF66D4FD37F584C /* towns */ = {
+			isa = PBXGroup;
+			children = (
+				BF0E09AF837ED745A9FF3148 /* tbiosid.cpp */,
+				6BF6D012802D529F62857CE2 /* towns.cpp */,
+				AC0D645A65C4059D4F8C10EC /* townsapp_ab2.cpp */,
+				9092DB50A8A994AB59AF942F /* townsapp_daikoukai.cpp */,
+				8C689E60CD8E012B975CA588 /* townsapp_daikoukai2.cpp */,
+				7057B02D5C8EFCED19DEEC81 /* townsapp_dunmas.cpp */,
+				7C0B17CED8D978023F59EF6B /* townscmos.cpp */,
+				2A702F55B9A7C1714796AE19 /* townsio.cpp */,
+				BDF38539071466D2A05601FF /* townsstate.cpp */,
+				6D0136C0D6337C34A738AD98 /* townsthread.cpp */,
+				AB9AADDF12ECA37B38780B3D /* townsvmif.cpp */,
+				38C1FF5F6E1FD3B881D1740D /* cdrom */,
+				4FF183D53CFA166E37AA8C57 /* crtc */,
+				236BCF45B055133EC82E131D /* dmac */,
+				1106C28924FEFC2CD49173F5 /* eventlog */,
+				829CE91BC2851A508F6EAF16 /* fdc */,
+				A148A675D4434D052B1AF5DA /* gameport */,
+				1BFBFD9226DE56679A8E7E63 /* highrespcm */,
+				C2BF26EDF0204D203A775AEE /* keyboard */,
+				71F8690AA4B1965A423883BD /* lan_rex3586 */,
+				B8482FFB86DA87610419EE7D /* memory */,
+				D84E90561E9AA855B2A86C99 /* midi */,
+				EFE3B14555AD726107CCCAD2 /* outside_world */,
+				379226323E6C4D162C9F2765 /* pic */,
+				61D4F8B632D3316BD5598AB3 /* render */,
+				D6509F23D47583B8A934BB92 /* rtc */,
+				8A07D35022680EB5E750CFF4 /* scsi */,
+				1A8D4F23F2C94863620C6982 /* serialport */,
+				64601514FAD713AE4C461623 /* sound */,
+				72185EBF9CC4DEE7E3D30257 /* sprite */,
+				0573A7305C13766446EADE68 /* tgdrv */,
+				55588EDA57C37E4155CB0547 /* timer */,
+				487166CB1BA1A34E3804D8A9 /* townsdef */,
+				41AAA2CC3E9C742057676AB5 /* townsparam */,
+				6302DC3754EC64BB526398C3 /* townstips */,
+				8429D7343A6FFD9C0EB8B2A9 /* vndrv */,
+			);
+			path = towns;
+			sourceTree = "<group>";
+		};
+		6C5431A6F88912DE7CD40232 /* main_cui */ = {
+			isa = PBXGroup;
+			children = (
+				E4BB26F9D7C49F7C83E29E8E /* argv */,
+				83892D02465D4191723848D6 /* command */,
+			);
+			path = main_cui;
+			sourceTree = "<group>";
+		};
+		71F8690AA4B1965A423883BD /* lan_rex3586 */ = {
+			isa = PBXGroup;
+			children = (
+				0D6591E6BC94CD3480B955A2 /* real_network.cpp */,
+				63F2C4FF6EF964290E1FA41C /* rex3586.cpp */,
+				693893950D17B24D262A84E3 /* virtual_network.cpp */,
+			);
+			path = lan_rex3586;
+			sourceTree = "<group>";
+		};
+		72185EBF9CC4DEE7E3D30257 /* sprite */ = {
+			isa = PBXGroup;
+			children = (
+				B49A8C97CC82D849A6F7349C /* sprite.cpp */,
+			);
+			path = sprite;
+			sourceTree = "<group>";
+		};
+		775031DDA47F38841EBC88CA /* device */ = {
+			isa = PBXGroup;
+			children = (
+				80547118747EED23DBF69D29 /* device.cpp */,
+				8089B95C3404105D13B81474 /* deviceutil.cpp */,
+			);
+			path = device;
+			sourceTree = "<group>";
+		};
+		7AF5888C851E434491F3256A /* osdependent */ = {
+			isa = PBXGroup;
+			children = (
+				D3A82999C76FF88D32EC6C2C /* filesys */,
+				095FCAAF0AD6772463F7E476 /* gamepad */,
+				5B1BA4CE53AC2DD7B9B4F47D /* midi */,
+				43FD1C69B4D62A0A24F31376 /* osinit */,
+			);
+			path = osdependent;
+			sourceTree = "<group>";
+		};
+		7F0B27BC289CEA8C0CA41AE4 /* nownd */ = {
+			isa = PBXGroup;
+			children = (
+				AD98061CED17FFD06A9E6CBC /* fssimplenowindow.cpp */,
+			);
+			path = nownd;
+			sourceTree = "<group>";
+		};
+		8053B0211FC4DD87391A06E3 /* inout */ = {
+			isa = PBXGroup;
+			children = (
+				025FE62DE432616A3E383977 /* inout.cpp */,
+			);
+			path = inout;
+			sourceTree = "<group>";
+		};
+		81EB3CADDF4F12A5C25DB276 /* diskimg */ = {
+			isa = PBXGroup;
+			children = (
+				0C516FF6D99534DB6C119989 /* 640KB.c */,
+				D1664C892DCB8A5F1EA84FA8 /* 720KB.c */,
+				EA00A17550D400889CB92F00 /* 1232KB.c */,
+				66BC9F7512E1E435092F6E85 /* 1440KB.c */,
+				1426D8F2338752091319D3CA /* diskimg.cpp */,
+			);
+			path = diskimg;
+			sourceTree = "<group>";
+		};
+		82758F89F25EC26FA31189B0 /* rf5c68 */ = {
+			isa = PBXGroup;
+			children = (
+				321698D7D2DBEEB629A647C0 /* rf5c68.cpp */,
+			);
+			path = rf5c68;
+			sourceTree = "<group>";
+		};
+		829CE91BC2851A508F6EAF16 /* fdc */ = {
+			isa = PBXGroup;
+			children = (
+				868497B14135011ABBC704D9 /* fdc.cpp */,
+			);
+			path = fdc;
+			sourceTree = "<group>";
+		};
+		830EB0CA8729F9D556456BF8 /* diskdrive */ = {
+			isa = PBXGroup;
+			children = (
+				E89A651553D5997BAF7C58F3 /* diskdrive.cpp */,
+			);
+			path = diskdrive;
+			sourceTree = "<group>";
+		};
+		83892D02465D4191723848D6 /* command */ = {
+			isa = PBXGroup;
+			children = (
+				9DF60E0AE537C8AA8528CE10 /* townscommand.cpp */,
+				4735D03C648A7F14A01FF6C6 /* townscommandutil.cpp */,
+				E4A2C838E8DD1ED7F8D43265 /* townslineparser.cpp */,
+			);
+			path = command;
+			sourceTree = "<group>";
+		};
+		8429D7343A6FFD9C0EB8B2A9 /* vndrv */ = {
+			isa = PBXGroup;
+			children = (
+				90C4AA4FBDED645DBD3F3542 /* vndrv.cpp */,
+			);
+			path = vndrv;
+			sourceTree = "<group>";
+		};
+		8685BF4DEB5EC56466F2DD7D /* ym2612 */ = {
+			isa = PBXGroup;
+			children = (
+				C1B18B1DF546C821B61CF896 /* ym2612.cpp */,
+				C7B43532B042058A4877A8AC /* ym2612wave.cpp */,
+			);
+			path = ym2612;
+			sourceTree = "<group>";
+		};
+		8A07D35022680EB5E750CFF4 /* scsi */ = {
+			isa = PBXGroup;
+			children = (
+				0925ACF448A5CE5AF4DFB657 /* scsi.cpp */,
+			);
+			path = scsi;
+			sourceTree = "<group>";
+		};
+		8D6EF30E0298939B0AB1ED2E /* yssimplesound */ = {
+			isa = PBXGroup;
+			children = (
+				40BAF4057D143BB8A60BF457 /* src */,
+			);
+			path = yssimplesound;
+			sourceTree = "<group>";
+		};
+		8D8C8CF0312C850D43D64F03 /* cpu */ = {
+			isa = PBXGroup;
+			children = (
+				68C732DCA287DC9F7DF2C050 /* cpu.cpp */,
+				C45BA4F51E602049B38E7B13 /* i486.cpp */,
+				35697E1D4C545EB7CD792E0C /* i486debug.cpp */,
+				B459B1C6D23D82CEE94487A1 /* i486debugmemaccess.cpp */,
+				7F3440A282E03F01C0B3892D /* i486debugVxD.cpp */,
+				85DCFFF65119650EBA773E23 /* i486garbage.cpp */,
+				4AC9270C2237768544EE53D2 /* i486inst.cpp */,
+				F2A1F1D99B3DFF70AB75C63D /* i486operand.cpp */,
+				43CFF8B587DF355735F7C18F /* i486statesave.cpp */,
+				CAEC2BEEEC006FA5D33A6FF6 /* i486symtable.cpp */,
+				D7F55D794C4EE9B08A73F05B /* i486symtableexp.cpp */,
+				60DB7F025E6625B1C97769D3 /* i487.cpp */,
+			);
+			path = cpu;
+			sourceTree = "<group>";
+		};
+		904D7AB0C0730DF5242BAEF1 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				EE81697B8F73F30B6BF0D286 /* fssimplewindowcommon.cpp */,
+				7F0B27BC289CEA8C0CA41AE4 /* nownd */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+		9435B9702F79E4164C621D01 /* Bridge */ = {
+			isa = PBXGroup;
+			children = (
+				BAEA8E93FB066186255DFAAF /* TownsProfileDocument.h */,
+				33194411EA11EF3794DD5D99 /* TownsProfileDocument.mm */,
+				B1F4C6E51A0255AB262A12DC /* TownsProfileDocument+Core.h */,
+				CDC3F36FDCF4B17F572240FD /* TownsVirtualMachine.h */,
+				081133976711562A90DD116A /* TownsVirtualMachine.mm */,
+				D78B9D7210117CC101F32431 /* Tsugaru-Bridging-Header.h */,
+			);
+			path = Bridge;
+			sourceTree = "<group>";
+		};
+		9914F39D6E77EE22C8878D79 /* miscutil */ = {
+			isa = PBXGroup;
+			children = (
+				166A51BFBC41979188354AC7 /* miscutil.cpp */,
+				EC7641CDF79643A463F139FE /* sjis2utf8.cpp */,
+			);
+			path = miscutil;
+			sourceTree = "<group>";
+		};
+		A09149106F36B5D2BEFC65C3 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				1631D3ADB318BBF5D8722106 /* SettingsFields.swift */,
+				DC0C87DAD1AB578F6354BAC2 /* SettingsModel.swift */,
+				38D27B439F65A78651476F5A /* SettingsOptions.swift */,
+				B69C23F5948DB70D307CED71 /* SettingsView.swift */,
+				1451F90A3C715E615C1D05F7 /* SettingsWindowController.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		A148A675D4434D052B1AF5DA /* gameport */ = {
+			isa = PBXGroup;
+			children = (
+				7DCBFBA4363302E68E7627E7 /* cyberstick.cpp */,
+				EE5A799402460F3825EA9251 /* gameport.cpp */,
+			);
+			path = gameport;
+			sourceTree = "<group>";
+		};
+		A6187FDD9052F996D08CC1FD /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				11C2EA224B8F02851393705D /* CoreRegressionTests.mm */,
+				AC30AB72293319261FD10A04 /* DisplayGeometryTests.swift */,
+				B5BF2BA164C1EDB3DDFBF39C /* MainMenuTests.swift */,
+				9D01D12C736450992E56DDCA /* Sanitizers.xctestplan */,
+				801D5753D2044BE22FAB2C39 /* SettingsTests.swift */,
+				192699D6ED6BA36E5A8769C2 /* ShaderTests.swift */,
+				123145B68FF6F78275E91B3B /* TownsVirtualMachineTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		AB578FFC8D54603B7D96241A /* externals */ = {
+			isa = PBXGroup;
+			children = (
+				CC3E07F9F78FF2B9C45F4B01 /* connect_fssimplewindow */,
+				3352952915A478D79BE8A26C /* d77 */,
+				FF11E5B93A8C121500C4FB6F /* fssimplewindow */,
+				07846E94E44FA3304AC7DB7B /* yspng */,
+				8D6EF30E0298939B0AB1ED2E /* yssimplesound */,
+				28430F690320540D37C50C8B /* yssocket */,
+			);
+			path = externals;
+			sourceTree = "<group>";
+		};
+		B576A92BE227C12090CA4D77 /* vmbase */ = {
+			isa = PBXGroup;
+			children = (
+				D695B55919F069400DD7353E /* vmbase.cpp */,
+			);
+			path = vmbase;
+			sourceTree = "<group>";
+		};
+		B8482FFB86DA87610419EE7D /* memory */ = {
+			isa = PBXGroup;
+			children = (
+				C9F715B70CF21EADC47967C5 /* memaccess.cpp */,
+				BA2CA52597741FA21F7560C8 /* memcard.cpp */,
+				C05A824AE6306CE86F18F5FE /* physmem.cpp */,
+			);
+			path = memory;
+			sourceTree = "<group>";
+		};
+		BEADCCD52BCA3C1DDCBDF95B /* Display */ = {
+			isa = PBXGroup;
+			children = (
+				642C2FBFE2622271FE0C085B /* DisplayView.swift */,
+				CA5F0B43388C5E1E451B0C70 /* KeyMap.swift */,
+				745D4C3675FF8A9053B39E78 /* MacWindowConnection.mm */,
+				0CE33D32B38DF33699ADD318 /* ShaderManager.swift */,
+				11CC571CE50DA4840C94BEF8 /* ShaderPreset.swift */,
+				71184FB30FC6AD22C25DC90F /* StatusBarView.swift */,
+			);
+			path = Display;
+			sourceTree = "<group>";
+		};
+		C2BF26EDF0204D203A775AEE /* keyboard */ = {
+			isa = PBXGroup;
+			children = (
+				ECBB59EEC19A8D429B4EB765 /* keyboard.cpp */,
+				A9858D0E4237AF2E86B5CE50 /* keytrans.cpp */,
+			);
+			path = keyboard;
+			sourceTree = "<group>";
+		};
+		C504D1FE4504E68074A97380 /* i8251_to_socket */ = {
+			isa = PBXGroup;
+			children = (
+				B5911C10825D9AA1B84D8DBA /* i8251tosocket.cpp */,
+			);
+			path = i8251_to_socket;
+			sourceTree = "<group>";
+		};
+		C7F034F4D3AB7A24B3932393 = {
+			isa = PBXGroup;
+			children = (
+				262ACC5646BEC6AFF6416432 /* macos */,
+				5F08AD40903665ECF3D89E8A /* src */,
+				5AF012DC626E7C5A452DE7AA /* Frameworks */,
+				2C2C9BC96F63590772A5C855 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CC3E07F9F78FF2B9C45F4B01 /* connect_fssimplewindow */ = {
+			isa = PBXGroup;
+			children = (
+				7DD39E1590607B21C3571DA6 /* fssimplewindow_connection.cpp */,
+			);
+			path = connect_fssimplewindow;
+			sourceTree = "<group>";
+		};
+		D3A82999C76FF88D32EC6C2C /* filesys */ = {
+			isa = PBXGroup;
+			children = (
+				25AFF96F42BAA48B7A383111 /* filesys_common.cpp */,
+				FD2DAD3CFF20101A4408CF7F /* filesys_unix.cpp */,
+			);
+			path = filesys;
+			sourceTree = "<group>";
+		};
+		D492A893EDA128C649E94D6A /* cpputil */ = {
+			isa = PBXGroup;
+			children = (
+				2D498746145CE2D3D720292E /* cpputil.cpp */,
+			);
+			path = cpputil;
+			sourceTree = "<group>";
+		};
+		D6509F23D47583B8A934BB92 /* rtc */ = {
+			isa = PBXGroup;
+			children = (
+				3E2989B2E5B647F342D24C10 /* rtc.cpp */,
+			);
+			path = rtc;
+			sourceTree = "<group>";
+		};
+		D84E90561E9AA855B2A86C99 /* midi */ = {
+			isa = PBXGroup;
+			children = (
+				9835BD6AFC97C8E27AC05ED2 /* midi.cpp */,
+			);
+			path = midi;
+			sourceTree = "<group>";
+		};
+		DA47847AE101E17569DEBA05 /* null */ = {
+			isa = PBXGroup;
+			children = (
+				BC485FC7DE086B8315019473 /* midi_implement.cpp */,
+			);
+			path = null;
+			sourceTree = "<group>";
+		};
+		E4BB26F9D7C49F7C83E29E8E /* argv */ = {
+			isa = PBXGroup;
+			children = (
+				79BAFBF26454FCECEB40C6CD /* townsargv.cpp */,
+			);
+			path = argv;
+			sourceTree = "<group>";
+		};
+		E63F6D39FAFE7F0859B82841 /* ramrom */ = {
+			isa = PBXGroup;
+			children = (
+				034BE5169BD62C8F837EA315 /* ramrom.cpp */,
+			);
+			path = ramrom;
+			sourceTree = "<group>";
+		};
+		E9B3E51C1775A1CB4B2641A3 /* i8251 */ = {
+			isa = PBXGroup;
+			children = (
+				2CEBB96D6C25589F85174A64 /* i8251.cpp */,
+			);
+			path = i8251;
+			sourceTree = "<group>";
+		};
+		EE109E4C6E34B5830B2818CC /* lineparser */ = {
+			isa = PBXGroup;
+			children = (
+				AB91DE31F24BE2F0EE752106 /* lineparser.cpp */,
+			);
+			path = lineparser;
+			sourceTree = "<group>";
+		};
+		EFE3B14555AD726107CCCAD2 /* outside_world */ = {
+			isa = PBXGroup;
+			children = (
+				A978969A025D41F2A95FFCDE /* icons.cpp */,
+				7C1C2A52087DC4BB7523537F /* outside_world.cpp */,
+			);
+			path = outside_world;
+			sourceTree = "<group>";
+		};
+		FC6FE5EB957AAC4E99968074 /* vgmrecorder */ = {
+			isa = PBXGroup;
+			children = (
+				4A19CE9CF6F324CF010F4410 /* vgmrecorder_ay8910.cpp */,
+				E34B13D248C140570F36BF6B /* vgmrecorder_rf5c68.cpp */,
+				9C5F32B6DC4700D0A6194EFD /* vgmrecorder_ym2203.cpp */,
+				F581236275C7159FC78158D4 /* vgmrecorder_ym2612.cpp */,
+				B5E7FC8F215467B31F6B9CEF /* vgmrecorder.cpp */,
+			);
+			path = vgmrecorder;
+			sourceTree = "<group>";
+		};
+		FF11E5B93A8C121500C4FB6F /* fssimplewindow */ = {
+			isa = PBXGroup;
+			children = (
+				904D7AB0C0730DF5242BAEF1 /* src */,
+			);
+			path = fssimplewindow;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0D01279B4F113EBCAE2CA8EA /* Tsugaru */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E3BC13D4FA4A8D978BD3F05 /* Build configuration list for PBXNativeTarget "Tsugaru" */;
+			buildPhases = (
+				F7205BD2AA9B5E30C190AF2A /* Sources */,
+				7E4B6434DD790EB6F256FC9F /* Resources */,
+				94BE1C9CF61564FDDD0761AC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1FA9301B3F79ED78D3EE53C6 /* PBXTargetDependency */,
+			);
+			name = Tsugaru;
+			packageProductDependencies = (
+				1CAC9402F44EDFA566F19CAA /* OpenEmuShaders */,
+			);
+			productName = Tsugaru;
+			productReference = 9FD177C3B97D0C9E2B95820B /* Tsugaru.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0D7138A1D97B49FA3DE9308A /* TownsCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 687E347B92650CD5D622C63C /* Build configuration list for PBXNativeTarget "TownsCore" */;
+			buildPhases = (
+				1B413421E7B862AA4A466F98 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TownsCore;
+			packageProductDependencies = (
+			);
+			productName = TownsCore;
+			productReference = C7F1AD6D7BC8E84CE1E07D1C /* libTownsCore.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		7F364BED05D99A0F6A436BAA /* TsugaruTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6455BAC2BA20B90426D2B752 /* Build configuration list for PBXNativeTarget "TsugaruTests" */;
+			buildPhases = (
+				D4C569A9203AEB95251B7ED7 /* Sources */,
+				7611462D6B3D0190B2AF8EB9 /* Resources */,
+				27903BC40F5DFAD79226EC13 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				84C9E563CAFF69130B6CEFB2 /* PBXTargetDependency */,
+			);
+			name = TsugaruTests;
+			packageProductDependencies = (
+				3A5FB247D1B0AEB03CB34298 /* OpenEmuShaders */,
+			);
+			productName = TsugaruTests;
+			productReference = B3A040FA6EC7F7029430E9C9 /* TsugaruTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4429892D0E08BF2447FD4001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0D01279B4F113EBCAE2CA8EA = {
+						DevelopmentTeam = E7829W88M3;
+						ProvisioningStyle = Automatic;
+					};
+					0D7138A1D97B49FA3DE9308A = {
+						DevelopmentTeam = E7829W88M3;
+						ProvisioningStyle = Automatic;
+					};
+					7F364BED05D99A0F6A436BAA = {
+						DevelopmentTeam = E7829W88M3;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 127BF3EE95E2FC1BEE2C3AE0 /* Build configuration list for PBXProject "Tsugaru" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				ja,
+				ko,
+			);
+			mainGroup = C7F034F4D3AB7A24B3932393;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0081EF1161C779A41470D705 /* XCRemoteSwiftPackageReference "OpenEmu-Shaders" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2C2C9BC96F63590772A5C855 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0D7138A1D97B49FA3DE9308A /* TownsCore */,
+				0D01279B4F113EBCAE2CA8EA /* Tsugaru */,
+				7F364BED05D99A0F6A436BAA /* TsugaruTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7611462D6B3D0190B2AF8EB9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8E1FA3A384C167E696C0BA19 /* shaders in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E4B6434DD790EB6F256FC9F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE1733C2C3273058FE7E93DB /* Assets.xcassets in Resources */,
+				E4C3F57624BAF90DF9CB486F /* Localizable.xcstrings in Resources */,
+				D75CEB760DFE9BEB502C24F2 /* shaders in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1B413421E7B862AA4A466F98 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				530AFF6531225218CF57A568 /* 1232KB.c in Sources */,
+				99B3BA36E68A3E795D3BBDCD /* 1440KB.c in Sources */,
+				ADC57BFD478AABF853E464F1 /* 640KB.c in Sources */,
+				27A434745E5317B48A53A7B5 /* 720KB.c in Sources */,
+				4116075386BFC96E8F6C5CDD /* cdrom.cpp in Sources */,
+				32FE9D34098DE000E0D0BE60 /* cheapmath.cpp in Sources */,
+				4CE37D273EBCDDF8E2B732AA /* cpputil.cpp in Sources */,
+				042009802C6604DBDAF6E9BB /* cpu.cpp in Sources */,
+				28715FD68F608B2256D013F9 /* crtc.cpp in Sources */,
+				AEE1009A18DC00B1E9C4FD2B /* crtcbase.cpp in Sources */,
+				1706C1A7ADEF218034DA5F4A /* cyberstick.cpp in Sources */,
+				CE40C745214EE299D41E6104 /* d77.cpp in Sources */,
+				2AE9447285E6EA6D201BD7B9 /* d77ext.cpp in Sources */,
+				6A9154D4BE3BEEF10C18AC1F /* device.cpp in Sources */,
+				4C16119AEEAC291D2A18821C /* deviceutil.cpp in Sources */,
+				5E42EFB87DDCA7DE477B176B /* discimg.cpp in Sources */,
+				B6DDE02BDB221BA5C91DC158 /* diskdrive.cpp in Sources */,
+				115810C6808C4D69B437799A /* diskimg.cpp in Sources */,
+				C5EF05F2365A384A17145F27 /* dmac.cpp in Sources */,
+				BE2A1B69939D670AE96A711A /* empty.cpp in Sources */,
+				EA449C3A4FE5F21344097A89 /* eventlog.cpp in Sources */,
+				9DA824D5A9F245730C589789 /* fdc.cpp in Sources */,
+				ADAECA8FE53FF727072292AB /* filesys_common.cpp in Sources */,
+				D004D39099EEF559AC17CDF7 /* filesys_unix.cpp in Sources */,
+				11CB7048C84A233DC7C95C44 /* fmt3631.cpp in Sources */,
+				719E13891313B813A9FA25B4 /* fssimplenowindow.cpp in Sources */,
+				08CCE163A80570687563FDA1 /* fssimplewindow_connection.cpp in Sources */,
+				4F97D893147BDEF3FCD95522 /* fssimplewindowcommon.cpp in Sources */,
+				AD484948AD781DFBDBB8FE29 /* gameport.cpp in Sources */,
+				30D4F82C24230CF05987A573 /* highrespcm.cpp in Sources */,
+				EA7874706EBB299929BED0B1 /* i486.cpp in Sources */,
+				2518C382CF993E53D2439EE1 /* i486debug.cpp in Sources */,
+				FA6EC58DA5278A69394DA1EB /* i486debugVxD.cpp in Sources */,
+				C96D065988870A6DBFB5C83A /* i486debugmemaccess.cpp in Sources */,
+				7230FE9FD5B3D685ADFEC668 /* i486garbage.cpp in Sources */,
+				32F792818568D29C99C9F833 /* i486inst.cpp in Sources */,
+				D9B36FE8A718B48E36230657 /* i486operand.cpp in Sources */,
+				4D8DF4D5CA67DF68534091E8 /* i486statesave.cpp in Sources */,
+				DA1180AC5A7D58EF556AFEF1 /* i486symtable.cpp in Sources */,
+				033DE4B3C98C56D1D7187BE8 /* i486symtableexp.cpp in Sources */,
+				1ECF706A12DA0A0EE9E6E02D /* i487.cpp in Sources */,
+				89FB48525A94A27E955411C6 /* i8251.cpp in Sources */,
+				52E732F1C75AE7CB800B5FA5 /* i8251tosocket.cpp in Sources */,
+				9E498A1B861161DC0CB6297B /* i8253.cpp in Sources */,
+				0186D015108579276C9CE825 /* icons.cpp in Sources */,
+				FEB042CCC0D4AC96FE206C61 /* inout.cpp in Sources */,
+				CEE98D15C666E12387D81E95 /* keyboard.cpp in Sources */,
+				84F3515EEECBA759ED4F0D7A /* keytrans.cpp in Sources */,
+				E1BAF8B9F7FCE383A7F416ED /* lineparser.cpp in Sources */,
+				4991E2A71F64E670AB8A4881 /* memaccess.cpp in Sources */,
+				F6C540BBAACEBF6B97488C86 /* memcard.cpp in Sources */,
+				FFD3733B0C40E3BDF8433AB4 /* midi.cpp in Sources */,
+				E4BD354F2EE474A38E93993B /* midi_implement.cpp in Sources */,
+				D466DEDBDFF93E724D892F5C /* midi_interface.cpp in Sources */,
+				9D72570B0687767C9018E79A /* miscutil.cpp in Sources */,
+				9CA882F5DCB0726ABEDC5BA2 /* osinit_unix.cpp in Sources */,
+				249D17982512F28CFB0A6386 /* outside_world.cpp in Sources */,
+				D3EC0002DB45C963D787A1DF /* physmem.cpp in Sources */,
+				ECB24B36C405651403017056 /* pic.cpp in Sources */,
+				B3F3B41CB20679E759F009DD /* ramrom.cpp in Sources */,
+				1306F49A0F3D0E221DB7D6F9 /* real_network.cpp in Sources */,
+				2974793043315F092FE26D9C /* render.cpp in Sources */,
+				97308A7EB8691F29B1720E62 /* rex3586.cpp in Sources */,
+				96D81E526ADDBFF48B8FB431 /* rf5c68.cpp in Sources */,
+				1C6799A22EE3438060007873 /* rtc.cpp in Sources */,
+				0AEC456D29AF6248B4F31776 /* scsi.cpp in Sources */,
+				B51FB52A5C31D9F4AF2AAF63 /* serialport.cpp in Sources */,
+				BE8E87DA3AF8444693C159FB /* sjis2utf8.cpp in Sources */,
+				2F6604CEFDB783239B419B8A /* sound.cpp in Sources */,
+				39D65D15BEE5A9E4E51E06F6 /* sprite.cpp in Sources */,
+				2D43439F6C38ACD73FC21602 /* tbiosid.cpp in Sources */,
+				C842DE61E2B39E50FE52CE56 /* tgdrv.cpp in Sources */,
+				D0810342C1C166706484AD6E /* timer.cpp in Sources */,
+				5C616139851D00027A052DAC /* towns.cpp in Sources */,
+				C2ED208CBD9FB8E9AB7B25FF /* townsapp_ab2.cpp in Sources */,
+				09C19FBA6172E4EA957B1A47 /* townsapp_daikoukai.cpp in Sources */,
+				95799404F66A5920430A5224 /* townsapp_daikoukai2.cpp in Sources */,
+				789212A7D24AB08323F9B91B /* townsapp_dunmas.cpp in Sources */,
+				253B4E9386D36678FA064621 /* townsargv.cpp in Sources */,
+				3E55750C4E1ABE6C9561A688 /* townscmos.cpp in Sources */,
+				00FA81940C3F8B34D6C9D960 /* townscommand.cpp in Sources */,
+				CBF78BB19E934389FCBB1DAA /* townscommandutil.cpp in Sources */,
+				43E8ACDCDC06EAD3352E5094 /* townsdef.cpp in Sources */,
+				FC252017C8B9DBAEDA79B0FB /* townsio.cpp in Sources */,
+				86E33F2DE1722C31C074063A /* townslineparser.cpp in Sources */,
+				0FB4F4038AC737B3CCF4B591 /* townsmap.cpp in Sources */,
+				D8F2AEADB6497E1251D3966B /* townsoptions.cpp in Sources */,
+				3F996A92C1B377B12BAA6813 /* townsparam.cpp in Sources */,
+				F806EBF3159DF3B9DBD336BB /* townsprofile.cpp in Sources */,
+				8A77BC11B4D78F03D79C9C85 /* townsstate.cpp in Sources */,
+				2C0298CB64E4E1D66C157950 /* townsthread.cpp in Sources */,
+				EDEE5CDF80ED65451CEABA1B /* townstips.cpp in Sources */,
+				1D9B4F3E6E6D5CE29F9F92DE /* townsvmif.cpp in Sources */,
+				A34C515A18EA37CA89A33205 /* vgmrecorder.cpp in Sources */,
+				CAF116FFE00C382AB13C277B /* vgmrecorder_ay8910.cpp in Sources */,
+				9ED1823F25EC674A6DAF3814 /* vgmrecorder_rf5c68.cpp in Sources */,
+				6F39E4DDF3A4A3C71347FE41 /* vgmrecorder_ym2203.cpp in Sources */,
+				991696A1B7CE298184E5D8D4 /* vgmrecorder_ym2612.cpp in Sources */,
+				75369B374BBFDD31D6D9DE2D /* virtual_network.cpp in Sources */,
+				8F0FAF5AF886D078FC9088A2 /* vmbase.cpp in Sources */,
+				53E8B07795A8E84F8B78DF9E /* vndrv.cpp in Sources */,
+				8E6C3CCF697329C38F54BACD /* ym2612.cpp in Sources */,
+				39CAC79EB767875CEB1D83EC /* ym2612wave.cpp in Sources */,
+				DEF8D956B499BA1C09D2279B /* ysgamepad.c in Sources */,
+				B313EB1BA1DC2BDF19238DC3 /* ysgamepad_macos.c in Sources */,
+				7E5E3209C5409E0BF07EF65C /* ysgamepad_macos_objc.m in Sources */,
+				E019F28BE9E2548649D74A8D /* yspng.cpp in Sources */,
+				0A4AE500439B39CF92FC5B2C /* yspngenc.cpp in Sources */,
+				8F4E3E36472D6CC05FCB6315 /* yssimplesound.cpp in Sources */,
+				2D517DA730762F1336C265DF /* yssimplesound_macosx_cpp.cpp in Sources */,
+				F85E4AC8B3ABEE7E27F01AE4 /* yssimplesound_macosx_objc.m in Sources */,
+				92E63A259776F19BEBD2B8E8 /* yssocket.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4C569A9203AEB95251B7ED7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B3DAC737CCFDAD842D75BB1E /* ActionMenuItem.swift in Sources */,
+				1D4FC0B36AA2D67191CFC66E /* AppDelegate.swift in Sources */,
+				27B2E022EF1CAA11A11E9460 /* CoreRegressionTests.mm in Sources */,
+				B8CEF41003DA2BBBCDEE489A /* DisplayGeometryTests.swift in Sources */,
+				5618696600D1A34EA15D225F /* DisplayView.swift in Sources */,
+				324247012AB7E78C8ABCBD07 /* EmulatorWindowController.swift in Sources */,
+				F710F59A76F17372B309B3F0 /* FileCommands.swift in Sources */,
+				667EB536E0B64F40F015598C /* GamePortDevice.swift in Sources */,
+				296DAC7E1E96BFD64070EB1F /* KeyMap.swift in Sources */,
+				4B567E65351DD8313B276AB2 /* MacWindowConnection.mm in Sources */,
+				72455A8F782945916D86AD0A /* MainMenu.swift in Sources */,
+				FCEFBF090AED326D5FD7AA66 /* MainMenuTests.swift in Sources */,
+				0603CA5FE3DBC2D081D3A9FE /* SettingsFields.swift in Sources */,
+				4590DE96CBD7A369149965D2 /* SettingsModel.swift in Sources */,
+				517A97B63E55194322B00857 /* SettingsOptions.swift in Sources */,
+				C3573EA3DF7129B2BAB97D5C /* SettingsTests.swift in Sources */,
+				CDD04102AF0891B8837F7C39 /* SettingsView.swift in Sources */,
+				12355511D220B811C975B813 /* SettingsWindowController.swift in Sources */,
+				3AA1AF2492E59E05ECDCF987 /* ShaderManager.swift in Sources */,
+				5CF08783DEDDA9DA715B2E11 /* ShaderPreset.swift in Sources */,
+				427BDFA64FC8BAA32D4D594D /* ShaderTests.swift in Sources */,
+				949515AF199D732CD654DA42 /* StatusBarView.swift in Sources */,
+				BA17AA38875228DF4F0F09C4 /* TownsProfileDocument.mm in Sources */,
+				F7FAE7D96CD67B78F64272B6 /* TownsVirtualMachine.mm in Sources */,
+				DE87E8B7338CEEDC03B8FBCE /* TownsVirtualMachineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7205BD2AA9B5E30C190AF2A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BDF190796FC204C7AE07453E /* ActionMenuItem.swift in Sources */,
+				145ABCE808FC89D64E4483E5 /* AppDelegate.swift in Sources */,
+				3805AE22FD9E4A32556102E7 /* DisplayView.swift in Sources */,
+				1D0A467241DC0074BE8D5302 /* EmulatorWindowController.swift in Sources */,
+				8B44E8A2AF4427198AE27FC8 /* FileCommands.swift in Sources */,
+				53159E524191BC112C805346 /* GamePortDevice.swift in Sources */,
+				B50C2150FC3989340D9BBAC3 /* KeyMap.swift in Sources */,
+				04166C9D763EBEEE6288D814 /* MacWindowConnection.mm in Sources */,
+				46A09A68413EE2E591B70BC1 /* MainMenu.swift in Sources */,
+				BA3462406F941BE629703DB9 /* SettingsFields.swift in Sources */,
+				3BC223151451462D99D8857F /* SettingsModel.swift in Sources */,
+				0C93EFB2E71206F195187A8B /* SettingsOptions.swift in Sources */,
+				18DA65820DBF3FBF5E8122F9 /* SettingsView.swift in Sources */,
+				B9CC10BDE1E5DE7E51534654 /* SettingsWindowController.swift in Sources */,
+				A455E243B19B0A1983B830CB /* ShaderManager.swift in Sources */,
+				C3DB7C0A201A7BF268D457EA /* ShaderPreset.swift in Sources */,
+				5CE05755847D893A046A16FC /* StatusBarView.swift in Sources */,
+				9C3992BFECEF09DB8847495E /* TownsProfileDocument.mm in Sources */,
+				2450C370FDEAC3A7A7CA3464 /* TownsVirtualMachine.mm in Sources */,
+				28E89E9776473D3B57D498C8 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1FA9301B3F79ED78D3EE53C6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0D7138A1D97B49FA3DE9308A /* TownsCore */;
+			targetProxy = 03CD5FDC5D89051D732B1FEE /* PBXContainerItemProxy */;
+		};
+		84C9E563CAFF69130B6CEFB2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0D7138A1D97B49FA3DE9308A /* TownsCore */;
+			targetProxy = E35836985C5D38EF8BCD4CE7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		09FA7A78862537E12C08B7CA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_WARN_INHIBIT_ALL_WARNINGS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LIBTOOLFLAGS = "-no_warning_for_no_symbols";
+				PRODUCT_BUNDLE_IDENTIFIER = djhan.TownsCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				USE_HEADERMAP = NO;
+			};
+			name = Release;
+		};
+		35A4DF06A9248E849E318D45 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = E7829W88M3;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					YS_LITTLE_ENDIAN,
+					YS_TWOS_COMPLEMENT,
+					FSSIMPLEWINDOW_DONT_INCLUDE_OPENGL_HEADERS,
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/src/cheapmath",
+					"$(SRCROOT)/src/cpputil",
+					"$(SRCROOT)/src/cpu",
+					"$(SRCROOT)/src/customstick",
+					"$(SRCROOT)/src/device",
+					"$(SRCROOT)/src/discimg",
+					"$(SRCROOT)/src/diskdrive",
+					"$(SRCROOT)/src/diskimg",
+					"$(SRCROOT)/src/externals/connect_fssimplewindow",
+					"$(SRCROOT)/src/externals/d77",
+					"$(SRCROOT)/src/externals/fssimplewindow/src",
+					"$(SRCROOT)/src/externals/yspng",
+					"$(SRCROOT)/src/externals/yssimplesound/src",
+					"$(SRCROOT)/src/externals/yssocket/src",
+					"$(SRCROOT)/src/i8251",
+					"$(SRCROOT)/src/i8251_to_socket",
+					"$(SRCROOT)/src/i8253",
+					"$(SRCROOT)/src/inout",
+					"$(SRCROOT)/src/lineparser",
+					"$(SRCROOT)/src/main_cui/argv",
+					"$(SRCROOT)/src/main_cui/command",
+					"$(SRCROOT)/src/miscutil",
+					"$(SRCROOT)/src/osdependent/filesys",
+					"$(SRCROOT)/src/osdependent/gamepad",
+					"$(SRCROOT)/src/osdependent/midi",
+					"$(SRCROOT)/src/osdependent/osinit",
+					"$(SRCROOT)/src/ramrom",
+					"$(SRCROOT)/src/rf5c68",
+					"$(SRCROOT)/src/towns",
+					"$(SRCROOT)/src/towns/cdrom",
+					"$(SRCROOT)/src/towns/crtc",
+					"$(SRCROOT)/src/towns/dmac",
+					"$(SRCROOT)/src/towns/eventlog",
+					"$(SRCROOT)/src/towns/fdc",
+					"$(SRCROOT)/src/towns/gameport",
+					"$(SRCROOT)/src/towns/highrespcm",
+					"$(SRCROOT)/src/towns/keyboard",
+					"$(SRCROOT)/src/towns/lan_rex3586",
+					"$(SRCROOT)/src/towns/memory",
+					"$(SRCROOT)/src/towns/midi",
+					"$(SRCROOT)/src/towns/outside_world",
+					"$(SRCROOT)/src/towns/pic",
+					"$(SRCROOT)/src/towns/render",
+					"$(SRCROOT)/src/towns/rtc",
+					"$(SRCROOT)/src/towns/scsi",
+					"$(SRCROOT)/src/towns/serialport",
+					"$(SRCROOT)/src/towns/sound",
+					"$(SRCROOT)/src/towns/sprite",
+					"$(SRCROOT)/src/towns/tgdrv",
+					"$(SRCROOT)/src/towns/timer",
+					"$(SRCROOT)/src/towns/townsdef",
+					"$(SRCROOT)/src/towns/townsparam",
+					"$(SRCROOT)/src/towns/townstips",
+					"$(SRCROOT)/src/towns/vndrv",
+					"$(SRCROOT)/src/vgmrecorder",
+					"$(SRCROOT)/src/vmbase",
+					"$(SRCROOT)/src/ym2612",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.2;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				OTHER_CFLAGS = "-fno-sanitize=alignment";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		73C8C694788CF8455F55AC30 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 0.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = djhan.tsugaru;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "macos/Bridge/Tsugaru-Bridging-Header.h";
+			};
+			name = Release;
+		};
+		860F69C19F2F857A71362F0E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 0.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = djhan.tsugaru;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "macos/Bridge/Tsugaru-Bridging-Header.h";
+			};
+			name = Debug;
+		};
+		89EEAA18163045B82A0144C5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				GCC_OPTIMIZATION_LEVEL = 2;
+				GCC_WARN_INHIBIT_ALL_WARNINGS = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LIBTOOLFLAGS = "-no_warning_for_no_symbols";
+				PRODUCT_BUNDLE_IDENTIFIER = djhan.TownsCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				USE_HEADERMAP = NO;
+			};
+			name = Debug;
+		};
+		A183F45F68A7F58592F92B31 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = E7829W88M3;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					YS_LITTLE_ENDIAN,
+					YS_TWOS_COMPLEMENT,
+					FSSIMPLEWINDOW_DONT_INCLUDE_OPENGL_HEADERS,
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/src/cheapmath",
+					"$(SRCROOT)/src/cpputil",
+					"$(SRCROOT)/src/cpu",
+					"$(SRCROOT)/src/customstick",
+					"$(SRCROOT)/src/device",
+					"$(SRCROOT)/src/discimg",
+					"$(SRCROOT)/src/diskdrive",
+					"$(SRCROOT)/src/diskimg",
+					"$(SRCROOT)/src/externals/connect_fssimplewindow",
+					"$(SRCROOT)/src/externals/d77",
+					"$(SRCROOT)/src/externals/fssimplewindow/src",
+					"$(SRCROOT)/src/externals/yspng",
+					"$(SRCROOT)/src/externals/yssimplesound/src",
+					"$(SRCROOT)/src/externals/yssocket/src",
+					"$(SRCROOT)/src/i8251",
+					"$(SRCROOT)/src/i8251_to_socket",
+					"$(SRCROOT)/src/i8253",
+					"$(SRCROOT)/src/inout",
+					"$(SRCROOT)/src/lineparser",
+					"$(SRCROOT)/src/main_cui/argv",
+					"$(SRCROOT)/src/main_cui/command",
+					"$(SRCROOT)/src/miscutil",
+					"$(SRCROOT)/src/osdependent/filesys",
+					"$(SRCROOT)/src/osdependent/gamepad",
+					"$(SRCROOT)/src/osdependent/midi",
+					"$(SRCROOT)/src/osdependent/osinit",
+					"$(SRCROOT)/src/ramrom",
+					"$(SRCROOT)/src/rf5c68",
+					"$(SRCROOT)/src/towns",
+					"$(SRCROOT)/src/towns/cdrom",
+					"$(SRCROOT)/src/towns/crtc",
+					"$(SRCROOT)/src/towns/dmac",
+					"$(SRCROOT)/src/towns/eventlog",
+					"$(SRCROOT)/src/towns/fdc",
+					"$(SRCROOT)/src/towns/gameport",
+					"$(SRCROOT)/src/towns/highrespcm",
+					"$(SRCROOT)/src/towns/keyboard",
+					"$(SRCROOT)/src/towns/lan_rex3586",
+					"$(SRCROOT)/src/towns/memory",
+					"$(SRCROOT)/src/towns/midi",
+					"$(SRCROOT)/src/towns/outside_world",
+					"$(SRCROOT)/src/towns/pic",
+					"$(SRCROOT)/src/towns/render",
+					"$(SRCROOT)/src/towns/rtc",
+					"$(SRCROOT)/src/towns/scsi",
+					"$(SRCROOT)/src/towns/serialport",
+					"$(SRCROOT)/src/towns/sound",
+					"$(SRCROOT)/src/towns/sprite",
+					"$(SRCROOT)/src/towns/tgdrv",
+					"$(SRCROOT)/src/towns/timer",
+					"$(SRCROOT)/src/towns/townsdef",
+					"$(SRCROOT)/src/towns/townsparam",
+					"$(SRCROOT)/src/towns/townstips",
+					"$(SRCROOT)/src/towns/vndrv",
+					"$(SRCROOT)/src/vgmrecorder",
+					"$(SRCROOT)/src/vmbase",
+					"$(SRCROOT)/src/ym2612",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				OTHER_CFLAGS = "-fno-sanitize=alignment";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D7C67F3E2DFB3DB8273CD74D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = djhan.TsugaruTests;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "macos/Bridge/Tsugaru-Bridging-Header.h";
+			};
+			name = Debug;
+		};
+		E2B70F66DC95BDEAC64814C3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = djhan.TsugaruTests;
+				SDKROOT = macosx;
+				SWIFT_OBJC_BRIDGING_HEADER = "macos/Bridge/Tsugaru-Bridging-Header.h";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		127BF3EE95E2FC1BEE2C3AE0 /* Build configuration list for PBXProject "Tsugaru" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A183F45F68A7F58592F92B31 /* Debug */,
+				35A4DF06A9248E849E318D45 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6455BAC2BA20B90426D2B752 /* Build configuration list for PBXNativeTarget "TsugaruTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D7C67F3E2DFB3DB8273CD74D /* Debug */,
+				E2B70F66DC95BDEAC64814C3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		687E347B92650CD5D622C63C /* Build configuration list for PBXNativeTarget "TownsCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89EEAA18163045B82A0144C5 /* Debug */,
+				09FA7A78862537E12C08B7CA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7E3BC13D4FA4A8D978BD3F05 /* Build configuration list for PBXNativeTarget "Tsugaru" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				860F69C19F2F857A71362F0E /* Debug */,
+				73C8C694788CF8455F55AC30 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		0081EF1161C779A41470D705 /* XCRemoteSwiftPackageReference "OpenEmu-Shaders" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/djhan/OpenEmu-Shaders.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.30.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1CAC9402F44EDFA566F19CAA /* OpenEmuShaders */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0081EF1161C779A41470D705 /* XCRemoteSwiftPackageReference "OpenEmu-Shaders" */;
+			productName = OpenEmuShaders;
+		};
+		3A5FB247D1B0AEB03CB34298 /* OpenEmuShaders */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0081EF1161C779A41470D705 /* XCRemoteSwiftPackageReference "OpenEmu-Shaders" */;
+			productName = OpenEmuShaders;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4429892D0E08BF2447FD4001 /* Project object */;
+}
