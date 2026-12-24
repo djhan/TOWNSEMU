@@ -5,10 +5,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let virtualMachine = TownsVirtualMachine()
     let settings = SettingsModel()
     let shaders = ShaderManager()
+    let synthesizer = SC55Synthesizer()
     private var isTerminating = false
 
-    lazy var windowController = EmulatorWindowController(virtualMachine: virtualMachine, shaders: shaders)
-    lazy var settingsWindowController = SettingsWindowController(model: settings, shaders: shaders) { [unowned self] in
+    lazy var windowController = EmulatorWindowController(virtualMachine: virtualMachine, shaders: shaders,
+                                                                 synthesizer: synthesizer)
+    lazy var settingsWindowController = SettingsWindowController(model: settings, shaders: shaders,
+                                                                 synthesizer: synthesizer) { [unowned self] in
         startVirtualMachine()
     }
 
@@ -31,6 +34,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = makeMainMenu()
         virtualMachine.didStopHandler = { [weak self] in
             self?.virtualMachineDidStop()
+        }
+        TownsSetMIDIOutputHandler { [synthesizer] message in
+            synthesizer.send(message)
+        }
+        synthesizer.folderChangeHandler = { [settings] in
+            // MIDI 카드가 없으면 게스트가 음원을 쓸 수 없다.
+            if settings.midiCardCount == 0 {
+                settings.midiCardCount = 1
+            }
+        }
+        synthesizer.failureHandler = { message in
+            let alert = NSAlert()
+            alert.messageText = String(localized: "MIDI music cannot be played.")
+            alert.informativeText = message
+            alert.runModal()
         }
         windowController.showWindow(nil)
         NSApp.activate()
@@ -109,8 +127,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         do {
             try virtualMachine.start(with: settings.document)
         } catch {
+            // 코어가 준비하면서 보낸 메시지 때문에 음원이 켜졌을 수 있다.
+            if !virtualMachine.isRunning {
+                synthesizer.stop()
+            }
             presentStartError(error)
             return
+        }
+        if settings.midiCardCount > 0 {
+            synthesizer.start()
         }
         settings.isMachineRunning = true
         settingsWindowController.close()
@@ -121,6 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 가상 머신이 완전히 종료된 뒤 호출된다. 앱 종료를 미뤄 두었으면 이어서 종료한다.
     private func virtualMachineDidStop() {
         settings.isMachineRunning = false
+        synthesizer.stop()
         windowController.virtualMachineDidStop()
         if isTerminating {
             NSApp.reply(toApplicationShouldTerminate: true)

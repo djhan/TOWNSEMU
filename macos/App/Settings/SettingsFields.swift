@@ -55,6 +55,8 @@ struct PathField: View {
     @Binding var path: String
     let kind: Kind
     var prompt = String(localized: "None")
+    /// 디스크 이미지처럼 드라이브에서 꺼낼 수 있는 경로인지 여부.
+    var isEjectable = false
 
     var body: some View {
         LabeledContent(title) {
@@ -65,6 +67,11 @@ struct PathField: View {
                     .help(path)
                 Button("Choose…", action: choose)
                     .accessibilityHint(Text(title))
+                if isEjectable {
+                    Button("Eject") { path = "" }
+                        .disabled(path.isEmpty)
+                        .accessibilityHint(Text(title))
+                }
             }
         }
     }
@@ -101,16 +108,18 @@ struct PathField: View {
 struct VolumeSlider: View {
     let title: LocalizedStringKey
     @Binding var volume: Int
+    var maximum = 8192
+    var defaultVolume = TownsProfileDocument.defaultVolume
 
     var body: some View {
         LabeledContent(title) {
             HStack {
-                Slider(value: Binding(get: { Double(volume) }, set: { volume = Int($0) }), in: 0...8192) { Text(title) }
+                Slider(value: Binding(get: { Double(volume) }, set: { volume = Int($0) }), in: 0...Double(maximum)) { Text(title) }
                     .labelsHidden()
                 Text(verbatim: "\(volume)")
                     .monospacedDigit()
                     .frame(width: 44, alignment: .trailing)
-                Button("Default") { volume = TownsProfileDocument.defaultVolume }
+                Button("Default") { volume = defaultVolume }
             }
         }
     }
@@ -131,6 +140,40 @@ struct NumberPicker: View {
     var body: some View {
         Picker(title, selection: $selection) {
             ForEach(0..<max(count, selection + 1), id: \.self) { Text(verbatim: "\($0)").tag($0) }
+        }
+    }
+}
+
+/// 설정 항목 아래에 표시하는 오류.
+struct ErrorLabel: View {
+    let message: String
+
+    var body: some View {
+        Label {
+            Text(verbatim: message).lineLimit(6).textSelection(.enabled)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+        }
+    }
+}
+
+/// 바로 적용되는 SC-55 음원 설정.
+struct SynthesizerSection: View {
+    @ObservedObject var synthesizer: SC55Synthesizer
+
+    var body: some View {
+        Section {
+            PathField(title: "SC-55 ROM Folder", path: $synthesizer.romFolderPath, kind: .folder)
+            if let errorMessage = synthesizer.errorMessage {
+                ErrorLabel(message: errorMessage)
+            }
+            VolumeSlider(title: "SC-55 Volume", volume: $synthesizer.volume, maximum: 100, defaultVolume: 100)
+        } footer: {
+            Text("""
+            To play MIDI music, install at least one MIDI card and choose a folder that contains the SC-55 mk1 ROM files: \
+            sc55_rom1.bin, sc55_rom2.bin and sc55_waverom1.bin to sc55_waverom3.bin. \
+            These settings apply immediately and to every profile.
+            """)
         }
     }
 }
@@ -156,11 +199,7 @@ struct ShaderSection: View {
                 }
             }
             if let errorMessage = shaders.errorMessage {
-                Label {
-                    Text(verbatim: errorMessage).lineLimit(6).textSelection(.enabled)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
-                }
+                ErrorLabel(message: errorMessage)
             }
             Button("Open Shader Folder", action: openUserDirectory)
         } footer: {

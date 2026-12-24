@@ -168,6 +168,8 @@ Not-all instructions of Intel 80486 processor have been implemented yet.  Since 
 # Source Code
 Open Source with 3-clause BSD License.
 
+The native macOS app (Tsugaru.xcodeproj) also includes Nuked SC-55 (src/externals/nuked-sc55), which is licensed under GPL-2.0-or-later. Binaries of that app must be distributed under the terms of the GPL.
+
 
 
 

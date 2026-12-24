@@ -27,110 +27,100 @@ void TownsMIDI::MIDICard::ByteSentFromVM(int port,unsigned char data)
 
 	auto &p=ports[port];
 
-	if(p.midiSysExflag==false)
+	// Real-time messages can come in the middle of any other message, and do not affect it.
+	if(0xF8<=data)
 	{
-		if (0 != (0x80 & data))
-		{
-			int data_check;
-
-			data_check = data & 0xf0;
-			p.midiMessage[0] = data;
-			p.midiMessage[1] = 0;
-			p.midiMessage[2] = 0;
-
-			p.midiMessageFilled = 0;
-
-			if (data_check == 0xf0)
-			{
-				switch (data)
-				{
-				case 0xf0:
-					p.midiSysExflag=true;
-					p.midiMessageLen=0;
-					break;
-				case 0xf1:
-				case 0xf3:
-					p.midiMessageLen = 2;
-					break;
-				case 0xf2:
-					p.midiMessageLen = 3;
-					break;
-				default:
-					p.midiMessageLen = 1;
-					break;
-				}
-			}
-			else
-			{
-				if (data_check == 0xc0 || data_check == 0xd0)
-				{
-					p.midiMessageLen = 2;
-				}
-				else
-				{
-					p.midiMessageLen = 3;
-				}
-			}
-		}
-
-		p.midiMessage[p.midiMessageFilled++] = data;
-		if (0 != p.midiMessageLen && p.midiMessageLen <= p.midiMessageFilled)
-		{
-			if (true == owner->midiMonitor)
-			{
-				std::string s = "MIDI Message ";
-				for (int i = 0; i < p.midiMessageFilled; ++i)
-				{
-					s += cpputil::Ubtox(p.midiMessage[i]);
-					s += " ";
-				}
-				std::cout << s << std::endl;
-				owner->townsPtr->debugger.WriteLogFile(s);
-			}
-			p.midiItfc->SendCommand(p.midiMessage);
-			p.midiMessageFilled = 1; // May re-use the status byte.
-		}
+		const unsigned char realTime[3]={data,0,0};
+		p.midiItfc->SendCommand(realTime);
+		return;
 	}
-	else
+
+	if(true==p.midiSysExflag)
 	{
-		if(data==0xf7)
+		if(0==(0x80&data))
 		{
-			if (true==owner->midiMonitor)
+			if(p.midiSysEx.size()<MAX_SYSEX_LENGTH)
 			{
-				std::string s = "MIDI Exclusive Message ";
-				s+="F0";
-				for (int i=0;i<p.midiMessageLen;++i)
+				p.midiSysEx.push_back(data);
+			}
+			return;
+		}
+		if(0xF7==data)
+		{
+			if(true==owner->midiMonitor)
+			{
+				std::string s="MIDI Exclusive Message F0 ";
+				for(auto c : p.midiSysEx)
 				{
-					s += cpputil::Ubtox(p.midiMessage[i]);
-					s += " ";
+					s+=cpputil::Ubtox(c);
+					s+=" ";
 				}
 				s+="F7";
-				std::cout<<s<<std::endl;
-				owner->townsPtr->debugger.WriteLogFile(s);
-			}
-			p.midiItfc->SendExclusiveCommand(p.midiMessage,p.midiMessageLen);
-			p.midiSysExflag=false;
-		}
-
-		p.midiMessage[p.midiMessageLen++]=data;
-
-		if (p.midiMessageLen >= 12)
-		{
-			if (true == owner->midiMonitor)
-			{
-				std::string s = "MIDI Exclusive Message ";
-				s += "F0";
-				for (int i = 0; i < 12; ++i)
-				{
-					s += cpputil::Ubtox(p.midiMessage[i]);
-					s += " ";
-				}
-				s += "F7";
 				std::cout << s << std::endl;
 				owner->townsPtr->debugger.WriteLogFile(s);
 			}
-			p.midiItfc->SendExclusiveCommand(p.midiMessage,12);
-			p.midiSysExflag=false;
+			p.midiItfc->SendExclusiveCommand(p.midiSysEx.data(),(int)p.midiSysEx.size());
+		}
+		// Any other status byte cancels the exclusive message.
+		p.ClearMessage();
+	}
+
+	if(0!=(0x80&data))
+	{
+		p.ClearMessage();
+		p.midiMessage[1]=0;
+		p.midiMessage[2]=0;
+		switch(data)
+		{
+		case 0xF0:
+			p.midiSysExflag=true;
+			return;
+		case 0xF7:
+			return;
+		case 0xF1:
+		case 0xF3:
+			p.midiMessageLen=2;
+			break;
+		case 0xF2:
+			p.midiMessageLen=3;
+			break;
+		case 0xF4:
+		case 0xF5:
+		case 0xF6:
+			p.midiMessageLen=1;
+			break;
+		default:
+			p.midiMessageLen=(0xC0==(data&0xE0) ? 2 : 3);
+			break;
+		}
+	}
+	else if(0==p.midiMessageLen)
+	{
+		return; // Data byte without a status byte.
+	}
+
+	p.midiMessage[p.midiMessageFilled++]=data;
+	if(p.midiMessageLen<=p.midiMessageFilled)
+	{
+		if(true==owner->midiMonitor)
+		{
+			std::string s="MIDI Message ";
+			for(int i=0; i<p.midiMessageFilled; ++i)
+			{
+				s+=cpputil::Ubtox(p.midiMessage[i]);
+				s+=" ";
+			}
+			std::cout << s << std::endl;
+			owner->townsPtr->debugger.WriteLogFile(s);
+		}
+		p.midiItfc->SendCommand(p.midiMessage);
+		if(0xF0<=p.midiMessage[0])
+		{
+			p.ClearMessage(); // System common messages cancel the running status.
+		}
+		else
+		{
+			p.midiMessageFilled=1; // May re-use the status byte.
 		}
 	}
 }
@@ -221,10 +211,8 @@ void TownsMIDI::PowerOn(void)
 		card.ports[0].usart.Reset();
 		card.ports[1].usart.Reset();
 		card.ForceTxEmpty();
-		card.ports[0].midiMessageFilled=0;
-		card.ports[0].midiMessageLen=0;
-		card.ports[1].midiMessageFilled=0;
-		card.ports[1].midiMessageLen=0;
+		card.ports[0].ClearMessage();
+		card.ports[1].ClearMessage();
 	}
 	state.INTMaskSend=0;
 	state.INTMaskReceive=0;
@@ -237,16 +225,15 @@ void TownsMIDI::PowerOn(void)
 
 void TownsMIDI::Reset(void)
 {
+	Stop();
 	state.timer.Reset();
 	for(auto &card : state.cards)
 	{
 		card.ports[0].usart.Reset();
 		card.ports[1].usart.Reset();
 		card.ForceTxEmpty();
-		card.ports[0].midiMessageFilled=0;
-		card.ports[0].midiMessageLen=0;
-		card.ports[1].midiMessageFilled=0;
-		card.ports[1].midiMessageLen=0;
+		card.ports[0].ClearMessage();
+		card.ports[1].ClearMessage();
 	}
 	state.INTMaskSend=0;
 	state.INTMaskReceive=0;
@@ -271,6 +258,10 @@ void TownsMIDI::Stop(void)
 {
 	for(auto &c : state.cards)
 	{
+		if(true!=c.enabled)
+		{
+			continue;
+		}
 		for(auto &p : c.ports)
 		{
 			if(nullptr!=p.midiItfc)
@@ -683,9 +674,14 @@ bool TownsMIDI::SpecificDeserialize(const unsigned char *&data,std::string FName
 		for(auto &p : c.ports)
 		{
 			p.usart.DeserializeV0(data);
-			p.midiMessageFilled=ReadUint16(data);
-			p.midiMessageLen=ReadUint16(data);
+			p.ClearMessage();
+			p.midiMessageFilled=(unsigned char)ReadUint16(data);
+			p.midiMessageLen=(unsigned char)ReadUint16(data);
 			ReadUcharArray(data,3,p.midiMessage);
+			if(sizeof(p.midiMessage)<p.midiMessageLen || p.midiMessageLen<=p.midiMessageFilled)
+			{
+				p.ClearMessage(); // Saved in the middle of an exclusive message by an old version.
+			}
 		}
 		c.fifoReg=ReadUint32(data);
 		c.fifoDat=ReadUint32(data);

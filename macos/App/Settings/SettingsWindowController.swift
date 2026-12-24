@@ -6,8 +6,8 @@ import SwiftUI
 final class SettingsWindowController: NSWindowController {
     private var changeObserver: AnyCancellable?
 
-    init(model: SettingsModel, shaders: ShaderManager, start: @escaping () -> Void) {
-        let view = SettingsView(model: model, shaders: shaders, start: start)
+    init(model: SettingsModel, shaders: ShaderManager, synthesizer: SC55Synthesizer, start: @escaping () -> Void) {
+        let view = SettingsView(model: model, shaders: shaders, synthesizer: synthesizer, start: start)
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 600),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered,

@@ -1,3 +1,5 @@
+#import "SC55Bridge.h"
+#import "TownsMIDIOutput.h"
 #import "TownsProfileDocument.h"
 #import "TownsVirtualMachine.h"
 

@@ -1969,22 +1969,6 @@
         }
       }
     },
-    "MIDI cards are visible to the software, but MIDI music is not played on the Mac." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "소프트웨어는 MIDI 카드를 인식하지만 Mac에서 MIDI 음악이 재생되지는 않습니다."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ソフトウェアはMIDIカードを認識しますが、MacでMIDI音楽は再生されません。"
-          }
-        }
-      }
-    },
     "Machine" : {
       "localizations" : {
         "ko" : {
@@ -2173,6 +2157,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "メモリ（MB）"
+          }
+        }
+      }
+    },
+    "MIDI music cannot be played." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI 음악을 재생할 수 없습니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI音楽を再生できません。"
           }
         }
       }
@@ -3121,6 +3121,38 @@
         }
       }
     },
+    "SC-55 ROM Folder" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55 ROM 폴더"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55 ROMフォルダ"
+          }
+        }
+      }
+    },
+    "SC-55 Volume" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55 음량"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55の音量"
+          }
+        }
+      }
+    },
     "SCSI Hard Disks" : {
       "localizations" : {
         "ko" : {
@@ -3793,6 +3825,22 @@
         }
       }
     },
+    "Some games do not work when a MIDI card is installed." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI 카드가 있으면 동작하지 않는 게임도 있습니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDIカードがあると動作しないゲームもあります。"
+          }
+        }
+      }
+    },
     "Some games select an unwanted menu item unless the button is released quickly. The button is released automatically after the maximum hold time. 0 means no limit." : {
       "localizations" : {
         "ko" : {
@@ -4113,6 +4161,38 @@
         }
       }
     },
+    "The SC-55 could not keep up with the MIDI messages." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55가 MIDI 메시지를 제때 처리하지 못했습니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55がMIDIメッセージを処理しきれませんでした。"
+          }
+        }
+      }
+    },
+    "The SC-55 stopped working. Check the ROM files." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55가 동작을 멈췄습니다. ROM 파일을 확인하십시오."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55が動作を停止しました。ROMファイルを確認してください。"
+          }
+        }
+      }
+    },
     "The shader applies immediately and to every profile. To add shaders, copy RetroArch Slang presets (.slangp) and the files they use into the shader folder." : {
       "localizations" : {
         "ko" : {
@@ -4253,6 +4333,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ヒント"
+          }
+        }
+      }
+    },
+    "To play MIDI music, install at least one MIDI card and choose a folder that contains the SC-55 mk1 ROM files: sc55_rom1.bin, sc55_rom2.bin and sc55_waverom1.bin to sc55_waverom3.bin. These settings apply immediately and to every profile." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI 음악을 재생하려면 MIDI 카드를 1개 이상 설치하고 SC-55 mk1 ROM 파일(sc55_rom1.bin, sc55_rom2.bin, sc55_waverom1.bin~sc55_waverom3.bin)이 있는 폴더를 선택하십시오. 이 설정은 바로 적용되며 모든 프로필에 함께 적용됩니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI音楽を再生するには、MIDIカードを1枚以上装着し、SC-55 mk1のROMファイル（sc55_rom1.bin、sc55_rom2.bin、sc55_waverom1.bin〜sc55_waverom3.bin）があるフォルダを選択してください。この設定はすぐに、すべてのプロファイルに適用されます。"
           }
         }
       }
@@ -4621,6 +4717,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”を読み書きできませんでした。"
+          }
+        }
+      }
+    },
+    "“%@” is not an SC-55 mk1 ROM." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ 파일은 SC-55 mk1 ROM이 아닙니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”はSC-55 mk1のROMではありません。"
+          }
+        }
+      }
+    },
+    "“%@” is not in the SC-55 ROM folder." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55 ROM 폴더에 ‘%@’ 파일이 없습니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SC-55 ROMフォルダに“%@”がありません。"
           }
         }
       }

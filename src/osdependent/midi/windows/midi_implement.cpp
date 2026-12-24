@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <mmeapi.h>
+#include <vector>
 #include "../midi_interface.h"
 
 class MIDI_Actual : public MIDI_Interface
@@ -53,7 +54,7 @@ void MIDI_Actual::SendExclusiveCommand(const unsigned char cmdBuf[],int len)
 	if (NULL != hMidi)
 	{
 		MIDIHDR mhMidi;
-		unsigned char SendBuf[14]{};
+		std::vector<unsigned char> SendBuf(len+2);
 
 		SendBuf[0]=0xf0;
 		memcpy(&SendBuf[1],cmdBuf,len);
@@ -61,7 +62,7 @@ void MIDI_Actual::SendExclusiveCommand(const unsigned char cmdBuf[],int len)
 
 		ZeroMemory(&mhMidi, sizeof(mhMidi));
 
-		mhMidi.lpData=(LPSTR)SendBuf;
+		mhMidi.lpData=(LPSTR)SendBuf.data();
 		mhMidi.dwBufferLength=len+2;
 		mhMidi.dwBytesRecorded=len+2;
 

@@ -33,6 +33,7 @@ settings:
       - $(SRCROOT)/src/externals/connect_fssimplewindow
       - $(SRCROOT)/src/externals/d77
       - $(SRCROOT)/src/externals/fssimplewindow/src
+      - $(SRCROOT)/src/externals/nuked-sc55
       - $(SRCROOT)/src/externals/yspng
       - $(SRCROOT)/src/externals/yssimplesound/src
       - $(SRCROOT)/src/externals/yssocket/src
@@ -89,7 +90,8 @@ targets:
     platform: macOS
     sources:
       - path: src
-        # src/ 의 CMakeLists.txt 가 Tsugaru_CUI 에 링크하는 파일과 같게 유지한다 (창 구현만 nownd 로 대체).
+        # src/ 의 CMakeLists.txt 가 Tsugaru_CUI 에 링크하는 파일과 같게 유지한다.
+        # 창 구현은 nownd 로 대체하고, MIDI 출력은 macos/Bridge 에서 구현하며, SC-55 음원은 이 앱만 쓴다.
         includes:
           - cheapmath/cheapmath.cpp
           - cpputil/cpputil.cpp
@@ -119,6 +121,7 @@ targets:
           - externals/d77/d77ext.cpp
           - externals/fssimplewindow/src/fssimplewindowcommon.cpp
           - externals/fssimplewindow/src/nownd/fssimplenowindow.cpp
+          - externals/nuked-sc55/core/*.cpp
           - externals/yspng/yspng.cpp
           - externals/yspng/yspngenc.cpp
           - externals/yssimplesound/src/empty.cpp
@@ -143,7 +146,6 @@ targets:
           - osdependent/gamepad/macos/ysgamepad_macos.c
           - osdependent/gamepad/ysgamepad.c
           - osdependent/midi/midi_interface.cpp
-          - osdependent/midi/null/midi_implement.cpp
           - osdependent/osinit/osinit_unix.cpp
           - ramrom/ramrom.cpp
           - rf5c68/rf5c68.cpp
@@ -264,6 +266,7 @@ targets:
       - path: macos/Display
         excludes:
           - "**/.omc"
+      - path: macos/Sound
       - path: macos/App
         excludes:
           - main.swift

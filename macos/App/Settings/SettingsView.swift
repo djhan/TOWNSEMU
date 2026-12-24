@@ -48,6 +48,7 @@ enum SettingsPane: CaseIterable, Identifiable {
 struct SettingsView: View {
     @ObservedObject var model: SettingsModel
     let shaders: ShaderManager
+    let synthesizer: SC55Synthesizer
     @State var pane = SettingsPane.machine
     let start: () -> Void
 
@@ -59,7 +60,7 @@ struct SettingsView: View {
             .navigationSplitViewColumnWidth(210)
         } detail: {
             VStack(spacing: 0) {
-                Form { SettingsPaneContent(model: model, shaders: shaders, pane: pane) }
+                Form { SettingsPaneContent(model: model, shaders: shaders, synthesizer: synthesizer, pane: pane) }
                     .formStyle(.grouped)
                 Divider()
                 footer
@@ -89,6 +90,7 @@ struct SettingsView: View {
 struct SettingsPaneContent: View {
     @ObservedObject var model: SettingsModel
     let shaders: ShaderManager
+    let synthesizer: SC55Synthesizer
     let pane: SettingsPane
 
     var body: some View {
@@ -169,16 +171,16 @@ struct SettingsPaneContent: View {
 
     @ViewBuilder private var disks: some View {
         Section("CD-ROM") {
-            PathField(title: "CD Image", path: $model.cdPath, kind: .file(AppDelegate.cdExtensions))
+            PathField(title: "CD Image", path: $model.cdPath, kind: .file(AppDelegate.cdExtensions), isEjectable: true)
             Picker("Speed", selection: $model.cdSpeed) {
                 Text("Default").tag(0)
                 ForEach(1...max(8, model.cdSpeed), id: \.self) { Text(verbatim: "\($0)x").tag($0) }
             }
         }
         Section("Floppy Disks") {
-            PathField(title: "FD0", path: $model.floppyPaths[0], kind: .file(AppDelegate.floppyExtensions))
+            PathField(title: "FD0", path: $model.floppyPaths[0], kind: .file(AppDelegate.floppyExtensions), isEjectable: true)
             Toggle("Write-Protect FD0", isOn: $model.protectsFloppy0)
-            PathField(title: "FD1", path: $model.floppyPaths[1], kind: .file(AppDelegate.floppyExtensions))
+            PathField(title: "FD1", path: $model.floppyPaths[1], kind: .file(AppDelegate.floppyExtensions), isEjectable: true)
             Toggle("Write-Protect FD1", isOn: $model.protectsFloppy1)
         }
         Section {
@@ -191,7 +193,10 @@ struct SettingsPaneContent: View {
     @ViewBuilder private var hardDisks: some View {
         Section {
             ForEach(model.hardDiskPaths.indices, id: \.self) { device in
-                PathField(title: "SCSI ID \(device)", path: $model.hardDiskPaths[device], kind: .file(AppDelegate.hardDiskExtensions))
+                PathField(title: "SCSI ID \(device)",
+                          path: $model.hardDiskPaths[device],
+                          kind: .file(AppDelegate.hardDiskExtensions),
+                          isEjectable: true)
             }
         }
         Section {
@@ -350,8 +355,9 @@ struct SettingsPaneContent: View {
         Section {
             NumberPicker("MIDI Cards", selection: $model.midiCardCount, count: 5)
         } footer: {
-            Text("MIDI cards are visible to the software, but MIDI music is not played on the Mac.")
+            Text("Some games do not work when a MIDI card is installed.")
         }
+        SynthesizerSection(synthesizer: synthesizer)
     }
 
     @ViewBuilder private var application: some View {

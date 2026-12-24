@@ -6,6 +6,7 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
     private static let stableFrameCount = 10
 
     private let virtualMachine: TownsVirtualMachine
+    private let synthesizer: SC55Synthesizer
     private let displayView: DisplayView
     private let statusBarView = StatusBarView()
 
@@ -27,8 +28,9 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
     private var pendingImageSize = CGSize.zero
     private var pendingFrameCount = 0
 
-    init(virtualMachine: TownsVirtualMachine, shaders: ShaderManager) {
+    init(virtualMachine: TownsVirtualMachine, shaders: ShaderManager, synthesizer: SC55Synthesizer) {
         self.virtualMachine = virtualMachine
+        self.synthesizer = synthesizer
         displayView = DisplayView(virtualMachine: virtualMachine, shaders: shaders)
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 640, height: 480 + StatusBarView.height),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -88,8 +90,12 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
 
         // 창이 가려지면 디스플레이 링크가 멈추므로, 종료 처리와 입력 교환은 타이머로도 보장한다.
         let timer = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
-            self?.virtualMachine.processInterval()
-            self?.reportUnsavedFloppyIfNeeded()
+            guard let self else {
+                return
+            }
+            virtualMachine.processInterval()
+            synthesizer.isPaused = virtualMachine.machineState.isPaused
+            reportUnsavedFloppyIfNeeded()
         }
         RunLoop.main.add(timer, forMode: .common)
         fallbackTimer = timer

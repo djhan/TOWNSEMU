@@ -128,7 +128,7 @@ final class SettingsTests: XCTestCase {
     /// 창 제목에 선택한 묶음이, 부제목에 프로필 이름이 나와야 한다.
     func testWindowTitleFollowsPane() throws {
         _ = NSApplication.shared
-        let controller = SettingsWindowController(model: SettingsModel(), shaders: ShaderManager(), start: {})
+        let controller = SettingsWindowController(model: SettingsModel(), shaders: ShaderManager(), synthesizer: SC55Synthesizer(), start: {})
         let window = try XCTUnwrap(controller.window)
         window.layoutIfNeeded()
         RunLoop.main.run(until: .now + 0.2)
@@ -160,7 +160,7 @@ final class SettingsTests: XCTestCase {
         _ = NSApplication.shared
         let snapshotDirectory = ProcessInfo.processInfo.environment["TSUGARU_SNAPSHOT_DIR"].map { URL(filePath: $0) }
         for (index, pane) in SettingsPane.allCases.enumerated() {
-            let view = NSHostingView(rootView: SettingsView(model: SettingsModel(), shaders: ShaderManager(), pane: pane, start: {}))
+            let view = NSHostingView(rootView: SettingsView(model: SettingsModel(), shaders: ShaderManager(), synthesizer: SC55Synthesizer(), pane: pane, start: {}))
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 860, height: 700),
                                   styleMask: [.titled], backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false

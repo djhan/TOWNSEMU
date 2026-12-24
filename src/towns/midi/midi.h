@@ -19,6 +19,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 /* { */
 
 #include <stdint.h>
+#include <vector>
 #include "device.h"
 #include "townsdef.h"
 #include "i8251.h"
@@ -36,6 +37,7 @@ public:
 	{
 		MAX_NUM_MIDI_CARDS=5,
 		TIMER_INTERVAL=1000000000/500000, // 500KHz? 480MHz?
+		MAX_SYSEX_LENGTH=65536,
 	};
 
 	bool midiMonitor=false;
@@ -73,8 +75,17 @@ public:
 			MIDI_Interface *midiItfc=nullptr;
 			unsigned char midiMessageFilled=0,midiMessageLen=0;
 			bool midiSysExflag=false;
-			unsigned char midiMessage[12];
+			unsigned char midiMessage[3];
+			std::vector <unsigned char> midiSysEx; // Without F0 and F7.  Not saved in the state.
 			i8251Client interface;  // Fixed in the constructor.  Not saved in the state.
+
+			void ClearMessage(void)
+			{
+				midiMessageFilled=0;
+				midiMessageLen=0;
+				midiSysExflag=false;
+				midiSysEx.clear();
+			}
 		};
 
 		bool enabled=false;
