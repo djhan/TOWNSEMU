@@ -40,4 +40,27 @@ final class DisplayGeometryTests: XCTestCase {
         XCTAssertEqual(KeyMap.townsKey(for: UInt16(kVK_Escape)), Int(FSKEY_ESC))
         XCTAssertNil(KeyMap.townsKey(for: UInt16(kVK_Command)))
     }
+
+    /// 저장한 배율은 일반 모드에서 프로필 배율이 그대로일 때만 쓰고, 다른 모드로 시작하면 버려야 한다.
+    func testSavedScaleYieldsToProfileChanges() throws {
+        let userDefaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        userDefaults.removePersistentDomain(forName: name)
+        defer { userDefaults.removePersistentDomain(forName: name) }
+        var settings = TownsDisplaySettings()
+        settings.windowMode = .normal
+        settings.scale = 1
+        XCTAssertNil(EmulatorWindowController.savedScale(for: settings, in: userDefaults))
+
+        EmulatorWindowController.saveScale(1.7, for: settings, in: userDefaults)
+        XCTAssertEqual(EmulatorWindowController.savedScale(for: settings, in: userDefaults), 1.7)
+        settings.scale = 2
+        XCTAssertNil(EmulatorWindowController.savedScale(for: settings, in: userDefaults))
+
+        settings.scale = 1
+        settings.windowMode = .maximized
+        XCTAssertNil(EmulatorWindowController.savedScale(for: settings, in: userDefaults))
+        EmulatorWindowController.saveScale(1, for: settings, in: userDefaults)
+        settings.windowMode = .normal
+        XCTAssertNil(EmulatorWindowController.savedScale(for: settings, in: userDefaults))
+    }
 }

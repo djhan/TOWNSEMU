@@ -4,6 +4,8 @@ import AppKit
 final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
     /// 부팅 중 순간적으로 지나가는 해상도에 창이 반응하지 않도록 기다리는 프레임 수.
     private static let stableFrameCount = 10
+    private static let scaleKey = "WindowScale"
+    private static let profileScaleKey = "WindowProfileScale"
 
     private let virtualMachine: TownsVirtualMachine
     private let synthesizer: SC55Synthesizer
@@ -24,7 +26,7 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
     private var keepsWindowSize = false
     /// 게스트 화면 한 픽셀의 크기(포인트). 사용자가 창 크기를 바꾸면 그 배율을 따른다.
     private var scale: CGFloat = 1
-    private var fittedImageSize = CGSize.zero
+    private var fittedImageSize = CGSize(width: 640, height: 480)
     private var pendingImageSize = CGSize.zero
     private var pendingFrameCount = 0
 
@@ -60,6 +62,7 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
         window.initialFirstResponder = displayView
         window.delegate = self
         window.center()
+        windowFrameAutosaveName = "Emulator"
         updateSubtitle()
     }
 
@@ -75,9 +78,13 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
         let settings = virtualMachine.displaySettings
         displayView.maintainsAspectRatio = settings.maintainsAspectRatio
         keepsWindowSize = settings.keepsWindowSize
-        scale = max(0.5, settings.scale)
+        let savedScale = Self.savedScale(for: settings, in: .standard)
+        scale = savedScale ?? max(0.5, settings.scale)
+        Self.saveScale(scale, for: settings, in: .standard)
         fittedImageSize = CGSize(width: 640, height: 480)
-        applyWindowMode(settings)
+        if savedScale == nil {
+            applyWindowMode(settings)
+        }
         updateSubtitle()
         displayView.isHidden = false
         window?.makeFirstResponder(displayView)
@@ -179,6 +186,24 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
 
     // MARK: - 창 크기
 
+    /// 지난번 창의 배율. 창 크기를 프로필에 맞춰야 하면 `nil` 을 돌려준다.
+    ///
+    /// 창 모드가 일반이 아니거나, 저장한 뒤 프로필의 배율이 바뀌었으면 프로필 설정이 우선한다.
+    static func savedScale(for settings: TownsDisplaySettings, in userDefaults: UserDefaults) -> CGFloat? {
+        let savedScale = userDefaults.double(forKey: scaleKey)
+        guard settings.windowMode == .normal, savedScale > 0,
+              userDefaults.double(forKey: profileScaleKey) == settings.scale else {
+            return nil
+        }
+        return savedScale
+    }
+
+    /// 배율을 기준이 된 프로필 배율과 함께 저장한다. 일반 모드가 아니면 다음 일반 모드에서 프로필 크기로 시작하게 한다.
+    static func saveScale(_ scale: CGFloat, for settings: TownsDisplaySettings, in userDefaults: UserDefaults) {
+        userDefaults.set(scale, forKey: scaleKey)
+        userDefaults.set(settings.windowMode == .normal ? settings.scale : 0, forKey: profileScaleKey)
+    }
+
     /// 프로필에 지정한 창 모드를 적용한다. 이미 전체 화면이면 그대로 둔다.
     private func applyWindowMode(_ settings: TownsDisplaySettings) {
         guard let window, !window.styleMask.contains(.fullScreen) else {
@@ -246,9 +271,15 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
 
     /// 사용자가 정한 창 크기를 배율로 기억해, 게스트 해상도가 바뀌어도 유지한다.
     func windowDidEndLiveResize(_ notification: Notification) {
-        if displayView.imageSize.width > 0 {
-            scale = displayView.imageRect.width / displayView.imageSize.width
+        // 전체 화면으로 전환할 때도 호출되지만, 그 배율은 창의 배율이 아니다.
+        guard window?.styleMask.contains(.fullScreen) == false else {
+            return
         }
+        // 시작하기 전에는 게스트 화면이 없으므로 부팅 해상도를 기준으로 한다.
+        let imageSize = displayView.imageSize.width > 0 ? displayView.imageSize : fittedImageSize
+        scale = DisplayView.imageRect(imageSize: imageSize, in: displayView.bounds.size,
+                                      maintainsAspectRatio: displayView.maintainsAspectRatio).width / imageSize.width
+        UserDefaults.standard.set(scale, forKey: Self.scaleKey)
     }
 
     func windowDidResize(_ notification: Notification) {
