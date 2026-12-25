@@ -86,6 +86,15 @@ final class MainMenuTests: XCTestCase {
         XCTAssertTrue(isEnabled(try item("System", "Start Virtual Machine")))
     }
 
+    func testRestartItemShortcut() throws {
+        let restart = try item("System", "Power Off and Restart…")
+        XCTAssertEqual(restart.keyEquivalent, "\u{8}")
+        XCTAssertEqual(restart.keyEquivalentModifierMask, [.command, .option])
+        XCTAssertFalse(isEnabled(restart))
+        try startMachine()
+        XCTAssertTrue(isEnabled(restart))
+    }
+
     func testMouseCaptureItem() throws {
         let capture = try item("Devices", "Mouse Capture")
         XCTAssertEqual(capture.keyEquivalent, "m")

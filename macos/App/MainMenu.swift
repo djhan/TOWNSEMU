@@ -175,6 +175,10 @@ extension AppDelegate {
             },
             commandItem(String(localized: "Reset Virtual Machine"), "RESET"),
             .submenu(String(localized: "Reboot Virtual Machine From"), bootKeys.map { commandItem($0.title, "RESET \($0.key)") }),
+            // `RESET` 은 바뀐 설정을 읽지 않으므로, 설정을 적용하는 재시작을 따로 둔다.
+            runningItem(String(localized: "Power Off and Restart…"), key: "\u{8}", modifiers: [.command, .option]) { [unowned self] in
+                confirmRestart()
+            },
             runningItem(String(localized: "Power Off…")) { [unowned self] in confirmPowerOff() },
             .separator(),
             .submenu(String(localized: "CPU Frequency"), [1, 5, 8, 12, 16, 25, 33, 50, 66].map { megahertz in
