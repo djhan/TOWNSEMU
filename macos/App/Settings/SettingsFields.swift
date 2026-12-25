@@ -55,7 +55,7 @@ struct PathField: View {
     @Binding var path: String
     let kind: Kind
     var prompt = String(localized: "None")
-    /// 디스크 이미지처럼 드라이브에서 꺼낼 수 있는 경로인지 여부.
+    /// 디스크 이미지나 공유 폴더처럼 드라이브에서 꺼낼 수 있는 경로인지 여부.
     var isEjectable = false
 
     var body: some View {
@@ -68,7 +68,9 @@ struct PathField: View {
                 Button("Choose…", action: choose)
                     .accessibilityHint(Text(title))
                 if isEjectable {
-                    Button("Eject") { path = "" }
+                    Button("Eject", systemImage: "eject.fill") { path = "" }
+                        .labelStyle(.iconOnly)
+                        .help("Eject")
                         .disabled(path.isEmpty)
                         .accessibilityHint(Text(title))
                 }
@@ -184,12 +186,24 @@ struct ShaderSection: View {
 
     var body: some View {
         Section {
-            Picker(selection: $shaders.presetPath) {
-                Text("None").tag("")
-                ForEach(shaders.presetPaths, id: \.self) { Text(verbatim: Self.title(of: $0)).tag($0) }
-                if !shaders.presetPath.isEmpty, !shaders.presetPaths.contains(shaders.presetPath) {
-                    Text(verbatim: Self.title(of: shaders.presetPath)).tag(shaders.presetPath)
+            LabeledContent {
+                Menu {
+                    Toggle("None", isOn: isSelected(""))
+                    ForEach(ShaderManager.groupedByFolder(shaders.presetPaths), id: \.folder) { group in
+                        if group.folder.isEmpty {
+                            presetItems(group.presetPaths)
+                        } else {
+                            Menu { presetItems(group.presetPaths) } label: { Text(verbatim: group.folder) }
+                        }
+                    }
+                } label: {
+                    if shaders.presetPath.isEmpty {
+                        Text("None")
+                    } else {
+                        Text(verbatim: (shaders.presetPath as NSString).deletingPathExtension)
+                    }
                 }
+                .fixedSize()
             } label: {
                 HStack {
                     Text("Shader")
@@ -214,8 +228,17 @@ struct ShaderSection: View {
         }
     }
 
-    private static func title(of presetPath: String) -> String {
-        return (presetPath as NSString).deletingPathExtension
+    private func presetItems(_ presetPaths: [String]) -> some View {
+        ForEach(presetPaths, id: \.self) { presetPath in
+            Toggle(isOn: isSelected(presetPath)) {
+                Text(verbatim: URL(filePath: presetPath).deletingPathExtension().lastPathComponent)
+            }
+        }
+    }
+
+    /// 선택한 프리셋에만 체크 표시를 한다. 이미 선택한 항목을 다시 골라도 해제하지 않는다.
+    private func isSelected(_ presetPath: String) -> Binding<Bool> {
+        return Binding(get: { shaders.presetPath == presetPath }, set: { _ in shaders.presetPath = presetPath })
     }
 
     /// 셰이더 폴더가 없으면 만든 뒤 Finder 에서 연다.

@@ -246,12 +246,12 @@ extension AppDelegate {
     // MARK: - 가상 머신 상태
 
     func saveMachineState() {
-        let url = chooseDestination(title: String(localized: "Save Machine State"), name: "state.TState", extensions: ["TState"])
+        let url = chooseDestination(title: String(localized: "Save System State"), name: "state.TState", extensions: ["TState"])
         perform(.saveState, at: url) { [weak self] in self?.lastStateURL = url }
     }
 
     func loadMachineState(pauses: Bool) {
-        let url = chooseFile(title: String(localized: "Load Machine State"), extensions: ["TState"])
+        let url = chooseFile(title: String(localized: "Load System State"), extensions: ["TState"])
         perform(pauses ? .loadStateAndPause : .loadState, at: url) { [weak self] in self?.lastStateURL = url }
     }
 

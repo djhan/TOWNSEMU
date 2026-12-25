@@ -26,6 +26,8 @@ final class ShaderManager: ObservableObject {
 
     private let userDefaults: UserDefaults
     private let loadingQueue = DispatchQueue(label: "djhan.tsugaru.shader", qos: .userInitiated)
+    /// 마지막으로 요청한 컴파일 작업.
+    private var loadingWork: DispatchWorkItem?
     private var filterChain: FilterChain?
 
     /// 셰이더로 그릴 수 있는지 여부. 읽는 중이거나 실패했으면 `false` 일 수 있다.
@@ -57,9 +59,18 @@ final class ShaderManager: ObservableObject {
         return paths.filter { $0.lowercased().hasSuffix(".slangp") }
     }
 
+    /// 프리셋을 들어 있는 폴더별로 묶는다. 폴더에 없는 프리셋은 `folder` 가 비어 있는 첫 묶음이 된다.
+    static func groupedByFolder(_ presetPaths: [String]) -> [(folder: String, presetPaths: [String])] {
+        return Dictionary(grouping: presetPaths) { ($0 as NSString).deletingLastPathComponent }
+            .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
+            .map { (folder: $0.key, presetPaths: $0.value) }
+    }
+
     /// 컴파일하는 동안 화면이 멈추지 않도록 다른 스레드에서 읽고, 끝나면 교체한다.
     private func load() {
         errorMessage = nil
+        // 연달아 고르면 아직 시작하지 않은 이전 컴파일은 건너뛴다.
+        loadingWork?.cancel()
         guard !presetPath.isEmpty else {
             filterChain = nil
             isLoading = false
@@ -67,12 +78,14 @@ final class ShaderManager: ObservableObject {
             return
         }
         isLoading = true
-        loadingQueue.async { [weak self, presetPath] in
+        let work = DispatchWorkItem { [weak self, presetPath] in
             let result = Result { try Self.makeFilterChain(presetPath: presetPath) }
             DispatchQueue.main.async {
                 self?.didLoad(result, presetPath: presetPath)
             }
         }
+        loadingWork = work
+        loadingQueue.async(execute: work)
     }
 
     /// 컴파일 결과를 적용한다. 실패하면 셰이더 없이 그리고 `errorMessage` 를 표시한다.

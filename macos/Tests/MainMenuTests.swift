@@ -81,9 +81,9 @@ final class MainMenuTests: XCTestCase {
     }
 
     func testMachineItemsAreDisabledWhileStopped() throws {
-        XCTAssertFalse(isEnabled(try item("FM TOWNS", "Pause")))
+        XCTAssertFalse(isEnabled(try item("System", "Pause")))
         XCTAssertFalse(isEnabled(try item("CD-ROM", "Select CD Image…")))
-        XCTAssertTrue(isEnabled(try item("FM TOWNS", "Start Virtual Machine")))
+        XCTAssertTrue(isEnabled(try item("System", "Start Virtual Machine")))
     }
 
     func testMouseCaptureItem() throws {
@@ -101,7 +101,7 @@ final class MainMenuTests: XCTestCase {
 
     func testRadioItemsFollowMachineState() throws {
         try startMachine()
-        for group in [try item("FM TOWNS", "CPU Frequency"), try item("FM TOWNS", "Keyboard Mode"),
+        for group in [try item("System", "CPU Frequency"), try item("System", "Keyboard Mode"),
                       try item("Devices", "Game Port 0"), try item("Devices", "Game Port 1"),
                       try item("Devices", "Auto Shot", "Game Port 1", "Button 7")] {
             let items = try XCTUnwrap(group.submenu).items.filter { !$0.isSeparatorItem }
@@ -115,10 +115,10 @@ final class MainMenuTests: XCTestCase {
 
     func testPauseAndMemoryState() throws {
         try startMachine()
-        let pause = try item("FM TOWNS", "Pause")
-        let load = try item("State", "Load Machine State from Memory and Pause", "Slot 3")
+        let pause = try item("System", "Pause")
+        let load = try item("System", "Load System State from Memory and Pause", "Slot 3")
         XCTAssertFalse(isEnabled(load))
-        try choose(try item("State", "Save Machine State to Memory", "Slot 3"))
+        try choose(try item("System", "Save System State to Memory", "Slot 3"))
         try waitUntil("slot saved") { isEnabled(load) }
         try choose(load)
         try waitUntil("paused") { isChecked(pause) }
@@ -129,11 +129,11 @@ final class MainMenuTests: XCTestCase {
     /// 모든 재부팅 항목이 코어가 아는 부팅 키를 쓰고, FD 번호가 이름과 일치해야 한다.
     func testRebootItems() throws {
         try startMachine()
-        let titles = try XCTUnwrap(item("FM TOWNS", "Reboot Virtual Machine From").submenu).items.map(\.title)
+        let titles = try XCTUnwrap(item("System", "Reboot Virtual Machine From").submenu).items.map(\.title)
         XCTAssertEqual(Array(titles[1...4]), ["FD0", "FD1", "FD2", "FD3"])
         XCTAssertEqual(Set(titles).count, 15)
         for title in titles {
-            try choose(try item("FM TOWNS", "Reboot Virtual Machine From", title))
+            try choose(try item("System", "Reboot Virtual Machine From", title))
         }
         RunLoop.main.run(until: .now + 0.3)
         XCTAssertTrue(machine.isRunning)

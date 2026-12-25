@@ -73,7 +73,10 @@ struct SettingsView: View {
     private var footer: some View {
         VStack(alignment: .leading) {
             if model.isMachineRunning {
-                Text("Changes apply only after you power off and start again. Resetting or rebooting does not apply them.")
+                Text("""
+                The shader and SC-55 settings apply immediately. Other changes apply only after you power off and start again. \
+                Resetting or rebooting does not apply them.
+                """)
                     .foregroundStyle(.secondary)
             }
             HStack {
@@ -185,7 +188,7 @@ struct SettingsPaneContent: View {
             Toggle("Write-Protect FD1", isOn: $model.protectsFloppy1)
         }
         Section {
-            PathField(title: "Machine State", path: $model.startupStatePath, kind: .file(["TState"]))
+            PathField(title: "System State", path: $model.startupStatePath, kind: .file(["TState"]))
         } footer: {
             Text("The virtual machine starts from this saved state. Leave it blank to start normally.")
         }
@@ -372,7 +375,7 @@ struct SettingsPaneContent: View {
     @ViewBuilder private var sharedFolders: some View {
         Section {
             ForEach(model.sharedFolderRows.indices, id: \.self) { row in
-                PathField(title: "Folder \(row + 1)", path: $model.sharedFolderRows[row], kind: .folder)
+                PathField(title: "Folder \(row + 1)", path: $model.sharedFolderRows[row], kind: .folder, isEjectable: true)
             }
         } footer: {
             Text("""
@@ -390,7 +393,7 @@ struct SettingsPaneContent: View {
             Text("""
             Nothing is encrypted, and the operating systems of the FM TOWNS do not meet today's security standards. \
             Never send sensitive or personal information. Turning off shared folders is recommended while the LAN card is in use. \
-            The LAN state is not included in saved machine states.
+            The LAN state is not included in saved system states.
             """)
         }
     }

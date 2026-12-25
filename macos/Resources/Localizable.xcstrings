@@ -545,22 +545,6 @@
         }
       }
     },
-    "Changes apply only after you power off and start again. Resetting or rebooting does not apply them." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "변경 사항은 전원을 껐다가 다시 시작해야 적용됩니다. 재설정이나 재부팅으로는 적용되지 않습니다."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "変更は電源を切って起動し直すと適用されます。リセットや再起動では適用されません。"
-          }
-        }
-      }
-    },
     "Check the free space and permissions of “%@”. Tsugaru keeps trying, but the changes will be lost if you change the disk or power off before it succeeds." : {
       "localizations" : {
         "ko" : {
@@ -1841,114 +1825,114 @@
         }
       }
     },
-    "Load Last Machine State" : {
+    "Load Last System State" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막 머신 상태 불러오기"
+            "value" : "마지막 시스템 상태 불러오기"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最後のマシン状態を読み込む"
+            "value" : "最後のシステム状態を読み込む"
           }
         }
       }
     },
-    "Load Last Machine State and Pause" : {
+    "Load Last System State and Pause" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막 머신 상태를 불러오고 일시 정지"
+            "value" : "마지막 시스템 상태를 불러오고 일시 정지"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最後のマシン状態を読み込んで一時停止"
+            "value" : "最後のシステム状態を読み込んで一時停止"
           }
         }
       }
     },
-    "Load Machine State" : {
+    "Load System State" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "머신 상태 불러오기"
+            "value" : "시스템 상태 불러오기"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マシン状態を読み込む"
+            "value" : "システム状態を読み込む"
           }
         }
       }
     },
-    "Load Machine State and Pause…" : {
+    "Load System State and Pause…" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "머신 상태를 불러오고 일시 정지…"
+            "value" : "시스템 상태를 불러오고 일시 정지…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マシン状態を読み込んで一時停止…"
+            "value" : "システム状態を読み込んで一時停止…"
           }
         }
       }
     },
-    "Load Machine State from Memory" : {
+    "Load System State from Memory" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메모리에서 머신 상태 불러오기"
+            "value" : "메모리에서 시스템 상태 불러오기"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メモリからマシン状態を読み込む"
+            "value" : "メモリからシステム状態を読み込む"
           }
         }
       }
     },
-    "Load Machine State from Memory and Pause" : {
+    "Load System State from Memory and Pause" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메모리에서 머신 상태를 불러오고 일시 정지"
+            "value" : "메모리에서 시스템 상태를 불러오고 일시 정지"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メモリからマシン状態を読み込んで一時停止"
+            "value" : "メモリからシステム状態を読み込んで一時停止"
           }
         }
       }
     },
-    "Load Machine State…" : {
+    "Load System State…" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "머신 상태 불러오기…"
+            "value" : "시스템 상태 불러오기…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マシン状態を読み込む…"
+            "value" : "システム状態を読み込む…"
           }
         }
       }
@@ -1981,22 +1965,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "本体"
-          }
-        }
-      }
-    },
-    "Machine State" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "머신 상태"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マシン状態"
           }
         }
       }
@@ -2497,18 +2465,18 @@
         }
       }
     },
-    "Nothing is encrypted, and the operating systems of the FM TOWNS do not meet today's security standards. Never send sensitive or personal information. Turning off shared folders is recommended while the LAN card is in use. The LAN state is not included in saved machine states." : {
+    "Nothing is encrypted, and the operating systems of the FM TOWNS do not meet today's security standards. Never send sensitive or personal information. Turning off shared folders is recommended while the LAN card is in use. The LAN state is not included in saved system states." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "통신은 전혀 암호화되지 않으며 FM TOWNS의 운영 체제는 오늘날의 보안 기준을 충족하지 못합니다. 민감한 정보나 개인 정보를 절대 보내지 마십시오. LAN 카드를 사용하는 동안에는 공유 폴더를 끄는 것이 좋습니다. LAN 상태는 저장된 머신 상태에 포함되지 않습니다."
+            "value" : "통신은 전혀 암호화되지 않으며 FM TOWNS의 운영 체제는 오늘날의 보안 기준을 충족하지 못합니다. 민감한 정보나 개인 정보를 절대 보내지 마십시오. LAN 카드를 사용하는 동안에는 공유 폴더를 끄는 것이 좋습니다. LAN 상태는 저장된 시스템 상태에 포함되지 않습니다."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通信は一切暗号化されず、FM TOWNSのOSは現在のセキュリティ基準を満たしていません。機密情報や個人情報は絶対に送信しないでください。LANカードの使用中は共有フォルダをオフにすることをお勧めします。LANの状態は保存したマシン状態に含まれません。"
+            "value" : "通信は一切暗号化されず、FM TOWNSのOSは現在のセキュリティ基準を満たしていません。機密情報や個人情報は絶対に送信しないでください。LANカードの使用中は共有フォルダをオフにすることをお勧めします。LANの状態は保存したシステム状態に含まれません。"
           }
         }
       }
@@ -3313,50 +3281,50 @@
         }
       }
     },
-    "Save Machine State" : {
+    "Save System State" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "머신 상태 저장"
+            "value" : "시스템 상태 저장"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マシン状態を保存"
+            "value" : "システム状態を保存"
           }
         }
       }
     },
-    "Save Machine State to Memory" : {
+    "Save System State to Memory" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "메모리에 머신 상태 저장"
+            "value" : "메모리에 시스템 상태 저장"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メモリにマシン状態を保存"
+            "value" : "メモリにシステム状態を保存"
           }
         }
       }
     },
-    "Save Machine State…" : {
+    "Save System State…" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "머신 상태 저장…"
+            "value" : "시스템 상태 저장…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マシン状態を保存…"
+            "value" : "システム状態を保存…"
           }
         }
       }
@@ -4033,22 +4001,6 @@
         }
       }
     },
-    "State" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "상태"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ステート"
-          }
-        }
-      }
-    },
     "Stop CD Audio" : {
       "localizations" : {
         "ko" : {
@@ -4145,6 +4097,38 @@
         }
       }
     },
+    "System" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム"
+          }
+        }
+      }
+    },
+    "System State" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 상태"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム状態"
+          }
+        }
+      }
+    },
     "The changes to the floppy disk image “%@” could not be saved and will be lost." : {
       "localizations" : {
         "ko" : {
@@ -4237,6 +4221,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SC-55が動作を停止しました。ROMファイルを確認してください。"
+          }
+        }
+      }
+    },
+    "The shader and SC-55 settings apply immediately. Other changes apply only after you power off and start again. Resetting or rebooting does not apply them." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "셰이더와 SC-55 설정은 바로 적용됩니다. 다른 변경 사항은 전원을 껐다가 다시 시작해야 적용됩니다. 재설정이나 재부팅으로는 적용되지 않습니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シェーダーとSC-55の設定はすぐに適用されます。その他の変更は電源を切って起動し直すと適用されます。リセットや再起動では適用されません。"
           }
         }
       }

@@ -8,7 +8,7 @@ extension AppDelegate {
 
     func makeMainMenu() -> NSMenu {
         let menus = [
-            makeApplicationMenu(), makeFileMenu(), makeEditMenu(), makeStateMenu(), makeMachineMenu(), makeCDMenu(),
+            makeApplicationMenu(), makeFileMenu(), makeEditMenu(), makeSystemMenu(), makeCDMenu(),
             makeFloppyMenu(drive: 0), makeFloppyMenu(drive: 1), makeDevicesMenu(), makeSoundMenu(),
             makeAutomationMenu(), makeViewMenu(), makeWindowMenu(), makeHelpMenu()
         ]
@@ -117,7 +117,8 @@ extension AppDelegate {
         ])
     }
 
-    private func makeStateMenu() -> NSMenu {
+    /// 시스템 메뉴의 아래쪽에 넣는 상태 저장/불러오기 항목.
+    private func makeStateItems() -> [NSMenuItem] {
         let hasLastState: (TownsMachineState) -> Bool = { [unowned self] _ in lastStateURL != nil }
         /// 메모리 슬롯 0–7 의 항목을 만든다. `commands` 는 슬롯 번호로 보낼 코어 명령을 돌려준다.
         func slotItems(isAvailable: @escaping (TownsMachineState, Int) -> Bool, commands: @escaping (Int) -> [String]) -> [NSMenuItem] {
@@ -128,28 +129,28 @@ extension AppDelegate {
             }
         }
         let isSaved: (TownsMachineState, Int) -> Bool = { $0.memorySlotMask & (1 << $1) != 0 }
-        return NSMenu(title: String(localized: "State"), items: [
-            runningItem(String(localized: "Save Machine State…")) { [unowned self] in saveMachineState() },
-            runningItem(String(localized: "Load Machine State…")) { [unowned self] in loadMachineState(pauses: false) },
-            runningItem(String(localized: "Load Machine State and Pause…")) { [unowned self] in loadMachineState(pauses: true) },
+        return [
+            runningItem(String(localized: "Save System State…")) { [unowned self] in saveMachineState() },
+            runningItem(String(localized: "Load System State…")) { [unowned self] in loadMachineState(pauses: false) },
+            runningItem(String(localized: "Load System State and Pause…")) { [unowned self] in loadMachineState(pauses: true) },
             .separator(),
-            runningItem(String(localized: "Load Last Machine State"), isAvailable: hasLastState) { [unowned self] in
+            runningItem(String(localized: "Load Last System State"), isAvailable: hasLastState) { [unowned self] in
                 loadLastMachineState(pauses: false)
             },
-            runningItem(String(localized: "Load Last Machine State and Pause"), isAvailable: hasLastState) { [unowned self] in
+            runningItem(String(localized: "Load Last System State and Pause"), isAvailable: hasLastState) { [unowned self] in
                 loadLastMachineState(pauses: true)
             },
             .separator(),
-            .submenu(String(localized: "Save Machine State to Memory"),
+            .submenu(String(localized: "Save System State to Memory"),
                      slotItems(isAvailable: { _, _ in true }, commands: { ["SAVESTATEM \($0)"] })),
-            .submenu(String(localized: "Load Machine State from Memory"),
+            .submenu(String(localized: "Load System State from Memory"),
                      slotItems(isAvailable: isSaved, commands: { ["LOADSTATEM \($0)"] })),
-            .submenu(String(localized: "Load Machine State from Memory and Pause"),
+            .submenu(String(localized: "Load System State from Memory and Pause"),
                      slotItems(isAvailable: isSaved, commands: { ["LOADSTATEM \($0)", "PAUSE"] }))
-        ])
+        ]
     }
 
-    private func makeMachineMenu() -> NSMenu {
+    private func makeSystemMenu() -> NSMenu {
         let bootKeys: [(title: String, key: String)] = [
             (String(localized: "Internal CD"), "CD"), ("FD0", "F0"), ("FD1", "F1"), ("FD2", "F2"), ("FD3", "F3"),
             ("SCSI ID 0", "H0"), ("SCSI ID 1", "H1"), ("SCSI ID 2", "H2"), ("SCSI ID 3", "H3"), ("SCSI ID 4", "H4"),
@@ -165,7 +166,7 @@ extension AppDelegate {
             (String(localized: "Translation 2 (for Typing, ESC→ESC)"), "TRANS2"),
             (String(localized: "Translation 3 (for Typing, ESC→BREAK)"), "TRANS3")
         ]
-        return NSMenu(title: "FM TOWNS", items: [
+        return NSMenu(title: String(localized: "System"), items: [
             ActionMenuItem(String(localized: "Start Virtual Machine"), key: "r",
                            isAvailable: { [unowned self] in !virtualMachine.isRunning },
                            handler: { [unowned self] in startVirtualMachine() }),
@@ -184,8 +185,9 @@ extension AppDelegate {
             }),
             .separator(),
             runningItem(String(localized: "Save Screenshot…")) { [unowned self] in saveScreenshot() },
-            commandItem(String(localized: "Print Time Balance to Console"), "PRI TIMEBALANCE")
-        ])
+            commandItem(String(localized: "Print Time Balance to Console"), "PRI TIMEBALANCE"),
+            .separator()
+        ] + makeStateItems())
     }
 
     private func makeCDMenu() -> NSMenu {

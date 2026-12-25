@@ -133,6 +133,12 @@ final class ShaderTests: XCTestCase {
         }
     }
 
+    func testPresetsAreGroupedByFolder() {
+        let groups = ShaderManager.groupedByFolder(["crt/a.slangp", "crt/presets/4K/b.slangp", "crt/z.slangp", "root.slangp"])
+        XCTAssertEqual(groups.map(\.folder), ["", "crt", "crt/presets/4K"])
+        XCTAssertEqual(groups.map(\.presetPaths), [["root.slangp"], ["crt/a.slangp", "crt/z.slangp"], ["crt/presets/4K/b.slangp"]])
+    }
+
     func testShaderFillsViewWithoutAspectRatio() throws {
         let view = DisplayView(virtualMachine: TownsVirtualMachine(), shaders: try load("handheld/lcd3x.slangp"))
         view.maintainsAspectRatio = false
@@ -196,6 +202,24 @@ final class ShaderTests: XCTestCase {
         restored.presetPath = ""
         XCTAssertFalse(restored.isActive)
         XCTAssertEqual(ShaderManager(userDefaults: userDefaults).presetPath, "")
+    }
+
+    /// 연달아 고르면 마지막에 고른 프리셋만 남고, 읽는 중에 끄면 꺼진 채로 있어야 한다.
+    func testLastOfRapidSelectionsWins() throws {
+        let shaders = ShaderManager(userDefaults: userDefaults)
+        for presetPath in ["crt/crt-royale.slangp", "missing.slangp", "crt/crt-geom.slangp", "handheld/lcd3x.slangp"] {
+            shaders.presetPath = presetPath
+        }
+        waitUntilLoaded(shaders)
+        XCTAssertTrue(shaders.isActive)
+        XCTAssertNil(shaders.errorMessage)
+        XCTAssertEqual(ShaderManager(userDefaults: userDefaults).presetPath, "handheld/lcd3x.slangp")
+
+        shaders.presetPath = "crt/crt-geom.slangp"
+        shaders.presetPath = ""
+        RunLoop.main.run(until: .now + 1)
+        XCTAssertFalse(shaders.isActive)
+        XCTAssertFalse(shaders.isLoading)
     }
 
     func testPresetNormalization() throws {
