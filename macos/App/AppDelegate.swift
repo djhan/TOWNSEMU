@@ -139,7 +139,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             synthesizer.start()
         }
         settings.isMachineRunning = true
-        settingsWindowController.close()
         windowController.virtualMachineDidStart()
         windowController.window?.makeKeyAndOrderFront(nil)
     }

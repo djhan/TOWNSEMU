@@ -31,9 +31,9 @@ struct SettingsOption: Identifiable {
     static let keyboardModes = [
         SettingsOption(id: "DEFAULT", title: String(localized: "Default")),
         SettingsOption(id: "DIRECT", title: String(localized: "Direct (for Gaming)")),
-        SettingsOption(id: "TRANS1", title: String(localized: "Translation 1 (for Typing, ESC→ESC+BREAK)")),
-        SettingsOption(id: "TRANS2", title: String(localized: "Translation 2 (for Typing, ESC→ESC)")),
-        SettingsOption(id: "TRANS3", title: String(localized: "Translation 3 (for Typing, ESC→BREAK)"))
+        SettingsOption(id: "TRANS1", title: String(localized: "Translation 1 (for Typing on an English Keyboard, ESC→ESC+BREAK)")),
+        SettingsOption(id: "TRANS2", title: String(localized: "Translation 2 (for Typing on an English Keyboard, ESC→ESC)")),
+        SettingsOption(id: "TRANS3", title: String(localized: "Translation 3 (for Typing on an English Keyboard, ESC→BREAK)"))
     ]
 
     static let gamePortDevices = GamePortDevice.groups.joined().map { SettingsOption(id: $0.identifier, title: $0.title) }

@@ -263,7 +263,13 @@ final class MainMenuTests: XCTestCase {
         }
         application.settings.cmosPath = directory.appending(path: "CMOS.DAT").path
         application.settings.romPath = try testROMDirectory().path
+        application.showSettings()
         application.startVirtualMachine()
+        // 설정 창은 닫지 않고 가상 머신 창을 그 앞으로 가져온다.
+        let orderedWindows = NSApp.orderedWindows
+        let machineIndex = try XCTUnwrap(orderedWindows.firstIndex { $0 === application.windowController.window })
+        let settingsIndex = try XCTUnwrap(orderedWindows.firstIndex { $0 === application.settingsWindowController.window })
+        XCTAssertLessThan(machineIndex, settingsIndex)
         application.settings.romPath = changedDirectory.path
         machine.sendCommand("RESET")
         XCTAssertNotEqual(try loadedROMTail("before"), marker)

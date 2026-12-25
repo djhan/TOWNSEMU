@@ -4433,50 +4433,50 @@
         }
       }
     },
-    "Translation 1 (for Typing, ESC→ESC+BREAK)" : {
+    "Translation 1 (for Typing on an English Keyboard, ESC→ESC+BREAK)" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "변환 1(타이핑용, ESC→ESC+BREAK)"
+            "value" : "변환 1(영문 자판 타이핑용, ESC→ESC+BREAK)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変換1（タイピング向け、ESC→ESC+BREAK）"
+            "value" : "変換1（英語配列でのタイピング向け、ESC→ESC+BREAK）"
           }
         }
       }
     },
-    "Translation 2 (for Typing, ESC→ESC)" : {
+    "Translation 2 (for Typing on an English Keyboard, ESC→ESC)" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "변환 2(타이핑용, ESC→ESC)"
+            "value" : "변환 2(영문 자판 타이핑용, ESC→ESC)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変換2（タイピング向け、ESC→ESC）"
+            "value" : "変換2（英語配列でのタイピング向け、ESC→ESC）"
           }
         }
       }
     },
-    "Translation 3 (for Typing, ESC→BREAK)" : {
+    "Translation 3 (for Typing on an English Keyboard, ESC→BREAK)" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "변환 3(타이핑용, ESC→BREAK)"
+            "value" : "변환 3(영문 자판 타이핑용, ESC→BREAK)"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "変換3（タイピング向け、ESC→BREAK）"
+            "value" : "変換3（英語配列でのタイピング向け、ESC→BREAK）"
           }
         }
       }

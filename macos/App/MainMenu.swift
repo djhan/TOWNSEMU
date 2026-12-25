@@ -162,9 +162,9 @@ extension AppDelegate {
         ]
         let keyboardModes: [(title: String, command: String)] = [
             (String(localized: "Direct (for Gaming)"), "DIRECT"),
-            (String(localized: "Translation 1 (for Typing, ESC→ESC+BREAK)"), "TRANS1"),
-            (String(localized: "Translation 2 (for Typing, ESC→ESC)"), "TRANS2"),
-            (String(localized: "Translation 3 (for Typing, ESC→BREAK)"), "TRANS3")
+            (String(localized: "Translation 1 (for Typing on an English Keyboard, ESC→ESC+BREAK)"), "TRANS1"),
+            (String(localized: "Translation 2 (for Typing on an English Keyboard, ESC→ESC)"), "TRANS2"),
+            (String(localized: "Translation 3 (for Typing on an English Keyboard, ESC→BREAK)"), "TRANS3")
         ]
         return NSMenu(title: String(localized: "System"), items: [
             ActionMenuItem(String(localized: "Start Virtual Machine"), key: "r",
