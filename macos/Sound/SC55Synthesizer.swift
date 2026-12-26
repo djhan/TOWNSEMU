@@ -183,7 +183,7 @@ final class SC55Synthesizer: ObservableObject {
     private var gain: Float = 1
     /// 멈추기 전에 예약한 버퍼의 완료 알림을 구별하는 번호.
     private var generation = 0
-    private let underrunMonitor = SC55UnderrunMonitor()
+    let underrunMonitor = SC55UnderrunMonitor()
 
     /// - Parameter userDefaults: ROM 폴더와 음량을 저장할 곳.
     init(userDefaults: UserDefaults = .standard) {
@@ -408,6 +408,8 @@ final class SC55Synthesizer: ObservableObject {
 
     private func stopOnWorker() {
         generation += 1
+        // `player.stop()` 은 남은 버퍼의 완료 알림을 한꺼번에 보내므로 끊김으로 세지 않게 한다.
+        underrunMonitor.restart(generation: generation)
         isPrepared = false
         isRunning = false
         pendingBytes.removeAll()

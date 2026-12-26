@@ -232,6 +232,22 @@ final class SC55SynthesizerTests: XCTestCase {
         XCTAssertNil(monitor.report(now: 13, duration: 0.008))
     }
 
+    /// 연주를 멈출 때 한꺼번에 오는 완료 알림은 끊김이 아니다.
+    func testStoppingIsNotReportedAsUnderrun() throws {
+        try writeSilentROMs()
+        let synthesizer = SC55Synthesizer(userDefaults: userDefaults)
+        synthesizer.volume = 0
+        synthesizer.romFolderPath = directory.path
+        synthesizer.prepare()
+        synthesizer.send(Data([0x90, 60, 100]))
+        waitUntil { synthesizer.isPlaying }
+        RunLoop.main.run(until: .now + 0.5)
+        _ = synthesizer.underrunMonitor.report(now: 1e12, duration: 0.008)
+        synthesizer.stop()
+        RunLoop.main.run(until: .now + 0.3)
+        XCTAssertNil(synthesizer.underrunMonitor.report(now: 2e12, duration: 0.008))
+    }
+
     /// 실제 오디오 출력으로 연주, 일시정지, 폴더 변경, 정지를 해도 실패하지 않아야 한다.
     func testPlaybackLifecycle() throws {
         try writeSilentROMs()
