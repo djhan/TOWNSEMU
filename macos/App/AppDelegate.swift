@@ -136,7 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         if settings.midiCardCount > 0 {
-            synthesizer.start()
+            synthesizer.prepare()
         }
         settings.isMachineRunning = true
         windowController.virtualMachineDidStart()

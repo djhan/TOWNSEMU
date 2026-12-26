@@ -108,6 +108,9 @@ final class SC55Synthesizer: ObservableObject {
     private var configurationObserver: NSObjectProtocol?
     private var roms: Result<[[UInt8]], Error>?
     private var pendingBytes = MIDIByteQueue()
+    /// 펌웨어를 미리 실행해 두어 바로 연주할 수 있는지 여부.
+    private var isPrepared = false
+    /// 오디오 엔진을 켜고 음원을 계속 계산하고 있는지 여부.
     private var isRunning = false
     /// 실패한 뒤 메시지가 올 때마다 다시 시작하지 않게 한다.
     private var hasFailed = false
@@ -158,7 +161,7 @@ final class SC55Synthesizer: ObservableObject {
         return NSError(domain: "djhan.tsugaru.sc55", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
     }
 
-    /// 폴더의 ROM 을 읽는다. 연주 중이면 새 ROM 으로 다시 시작한다.
+    /// 폴더의 ROM 을 읽는다. 준비했거나 연주 중이면 새 ROM 으로 다시 준비하거나 시작한다.
     ///
     /// - Parameter isNewFolder: 저장된 폴더가 아니라 사용자가 새로 고른 폴더인지 여부.
     private func loadROMs(isNewFolder: Bool) {
@@ -166,6 +169,7 @@ final class SC55Synthesizer: ObservableObject {
         hasValidROMs = false
         worker.async { [self, path = romFolderPath] in
             let result = path.isEmpty ? nil : Result { try Self.readROMs(in: URL(filePath: (path as NSString).expandingTildeInPath)) }
+            let wasPrepared = isPrepared
             let wasRunning = isRunning
             stopOnWorker()
             roms = result
@@ -175,6 +179,8 @@ final class SC55Synthesizer: ObservableObject {
                 message = error.localizedDescription
             } else if wasRunning {
                 startOnWorker()
+            } else if wasPrepared {
+                prepareOnWorker()
             }
             guard result != nil else {
                 return
@@ -216,10 +222,17 @@ final class SC55Synthesizer: ObservableObject {
 
     // MARK: - 연주
 
-    /// 첫 음이 늦지 않도록 미리 음원을 켠다. ROM 폴더를 지정하지 않았으면 아무 일도 하지 않는다.
-    func start() {
+    /// 음원이 켜져 CPU 를 쓰고 있는지 여부. `worker` 의 작업이 끝나기를 기다리므로 테스트에서만 쓴다.
+    var isPlaying: Bool {
+        return worker.sync { isRunning }
+    }
+
+    /// 첫 음이 늦지 않도록 펌웨어를 미리 실행해 둔다. ROM 폴더를 지정하지 않았으면 아무 일도 하지 않는다.
+    ///
+    /// MIDI 를 쓰지 않는 게임에서 CPU 를 쓰지 않도록, 음원은 `send(_:)` 가 연주할 메시지를 받을 때 켠다.
+    func prepare() {
         worker.async { [self] in
-            startOnWorker()
+            prepareOnWorker()
         }
     }
 
@@ -233,10 +246,10 @@ final class SC55Synthesizer: ObservableObject {
 
     /// 완성된 MIDI 메시지를 연주한다. 어느 스레드에서나 호출할 수 있다.
     ///
-    /// 상태 파일을 불러오면 시작한 뒤에도 MIDI 카드가 생길 수 있으므로, 꺼져 있으면 음원을 켠다.
+    /// 꺼져 있으면 음원을 켠다. 상태 파일을 불러와 MIDI 카드가 생기면 `prepare()` 없이도 호출될 수 있다.
     func send(_ message: Data) {
         worker.async { [self] in
-            if !isRunning, case .success = roms {
+            if !isRunning, Self.startsPlayback(message), case .success = roms {
                 startOnWorker()
             }
             guard isRunning else {
@@ -247,6 +260,27 @@ final class SC55Synthesizer: ObservableObject {
                 return
             }
             pendingBytes.append(message)
+        }
+    }
+
+    /// 꺼져 있는 음원을 켤 메시지인지 여부.
+    ///
+    /// 코어가 초기화할 때 보내는 정리용 메시지(CC 64 끄기, 121, 123)와 실시간 메시지는 꺼진 음원에 영향이 없으므로 제외한다.
+    static func startsPlayback(_ message: Data) -> Bool {
+        let bytes = [UInt8](message)
+        guard let status = bytes.first, status < 0xf8 else {
+            return false
+        }
+        guard status & 0xf0 == 0xb0, bytes.count == 3 else {
+            return true
+        }
+        switch bytes[1] {
+        case 64:
+            return bytes[2] >= 64
+        case 121, 123:
+            return false
+        default:
+            return true
         }
     }
 
@@ -275,8 +309,8 @@ final class SC55Synthesizer: ObservableObject {
         }
     }
 
-    private func startOnWorker() {
-        guard !isRunning, !hasFailed, let roms else {
+    private func prepareOnWorker() {
+        guard !isPrepared, !hasFailed, let roms else {
             return
         }
         do {
@@ -286,6 +320,18 @@ final class SC55Synthesizer: ObservableObject {
                 throw Self.makeError(Self.stoppedMessage)
             }
             try warmUp()
+            isPrepared = true
+        } catch {
+            fail(error.localizedDescription)
+        }
+    }
+
+    private func startOnWorker() {
+        prepareOnWorker()
+        guard isPrepared, !isRunning else {
+            return
+        }
+        do {
             try prepareEngine()
             isRunning = true
             try restartPlayback()
@@ -296,6 +342,7 @@ final class SC55Synthesizer: ObservableObject {
 
     private func stopOnWorker() {
         generation += 1
+        isPrepared = false
         isRunning = false
         pendingBytes.removeAll()
         if !buffers.isEmpty {

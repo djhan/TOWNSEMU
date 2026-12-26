@@ -127,10 +127,10 @@ final class SC55SynthesizerTests: XCTestCase {
         let synthesizer = SC55Synthesizer(userDefaults: userDefaults)
         var failureCount = 0
         synthesizer.failureHandler = { _ in failureCount += 1 }
-        synthesizer.start()
+        synthesizer.prepare()
         synthesizer.romFolderPath = directory.path
-        synthesizer.start()
-        synthesizer.start()
+        synthesizer.prepare()
+        synthesizer.prepare()
         synthesizer.send(Data([0x90, 60, 100]))
         waitUntil { failureCount > 0 }
         RunLoop.main.run(until: .now + 0.2)
@@ -184,6 +184,32 @@ final class SC55SynthesizerTests: XCTestCase {
         XCTAssertTrue(SC55_Send(messages, 1))
     }
 
+    /// 준비하거나 정리용 메시지를 받은 것만으로는 켜지지 않고, 연주할 메시지를 받아야 켜져야 한다.
+    func testPlaybackStartsOnlyWithMusicalMessage() throws {
+        try writeSilentROMs()
+        let synthesizer = SC55Synthesizer(userDefaults: userDefaults)
+        synthesizer.failureHandler = { XCTFail($0) }
+        synthesizer.volume = 0
+        synthesizer.romFolderPath = directory.path
+        synthesizer.prepare()
+        for message in [[0xb0, 0x40, 0], [0xb0, 0x7b, 0], [0xbf, 0x79, 0x40], [0xf8], [0xfe]] as [[UInt8]] {
+            synthesizer.send(Data(message))
+        }
+        XCTAssertFalse(synthesizer.isPlaying)
+        // 준비한 뒤 ROM 폴더를 바꿔도 켜지지 않아야 한다.
+        synthesizer.romFolderPath = directory.path + "/"
+        XCTAssertFalse(synthesizer.isPlaying)
+
+        for message in [[0x90, 60, 100], [0xc0, 1], [0xb0, 7, 100], [0xb0, 64, 127], [0xf0, 0x41, 0xf7]] as [[UInt8]] {
+            XCTAssertTrue(SC55Synthesizer.startsPlayback(Data(message)))
+        }
+        XCTAssertFalse(SC55Synthesizer.startsPlayback(Data()))
+        synthesizer.send(Data([0xc0, 1]))
+        XCTAssertTrue(synthesizer.isPlaying)
+        synthesizer.stop()
+        XCTAssertFalse(synthesizer.isPlaying)
+    }
+
     /// 실제 오디오 출력으로 연주, 일시정지, 폴더 변경, 정지를 해도 실패하지 않아야 한다.
     func testPlaybackLifecycle() throws {
         try writeSilentROMs()
@@ -191,7 +217,7 @@ final class SC55SynthesizerTests: XCTestCase {
         synthesizer.failureHandler = { XCTFail($0) }
         synthesizer.volume = 0
         synthesizer.romFolderPath = directory.path
-        synthesizer.start()
+        synthesizer.prepare()
         synthesizer.send(Data([0x90, 60, 100]))
         synthesizer.isPaused = true
         synthesizer.isPaused = false
@@ -200,6 +226,8 @@ final class SC55SynthesizerTests: XCTestCase {
         synthesizer.send(Data([0x80, 60, 0]))
         RunLoop.main.run(until: .now + 1)
         synthesizer.stop()
+        // 코어는 전역 상태를 쓰므로, 다음 테스트가 시작하기 전에 `worker` 의 작업이 끝나야 한다.
+        XCTAssertFalse(synthesizer.isPlaying)
         RunLoop.main.run(until: .now + 0.2)
         XCTAssertNil(synthesizer.errorMessage)
     }
