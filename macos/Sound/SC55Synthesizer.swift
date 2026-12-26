@@ -40,6 +40,70 @@ struct MIDIByteQueue {
     }
 }
 
+/// SC-55 출력이 끊긴 횟수를 모은다. `worker` 와 오디오 완료 알림에서 함께 쓴다.
+///
+/// - `late`: 버퍼 하나를 만드는 시간이 그 버퍼의 재생 시간을 넘긴 횟수.
+/// - `gaps`: 예약한 버퍼를 모두 재생해 소리가 비었던 횟수(실제 끊김).
+final class SC55UnderrunMonitor {
+    private let lock = NSLock()
+    private var generation = 0
+    private var scheduledCount = 0
+    private var lateCount = 0
+    private var gapCount = 0
+    private var maximumRenderTime = 0.0
+    private var lastReportTime = 0.0
+
+    /// 재생을 새로 시작한다. 이전 `generation` 의 완료 알림은 세지 않는다.
+    func restart(generation: Int) {
+        lock.withLock {
+            self.generation = generation
+            scheduledCount = 0
+        }
+    }
+
+    func bufferScheduled(renderTime: Double, duration: Double) {
+        lock.withLock {
+            scheduledCount += 1
+            maximumRenderTime = max(maximumRenderTime, renderTime)
+            if renderTime > duration {
+                lateCount += 1
+            }
+        }
+    }
+
+    func bufferConsumed(generation: Int) {
+        lock.withLock {
+            guard generation == self.generation else {
+                return
+            }
+            scheduledCount -= 1
+            if scheduledCount == 0 {
+                gapCount += 1
+            }
+        }
+    }
+
+    /// 지난 보고 뒤 끊긴 적이 있으면 콘솔에 남길 문장을 돌려준다. 최대 1초에 한 번만 보고한다.
+    func report(now: Double, duration: Double) -> String? {
+        return lock.withLock {
+            guard now - lastReportTime >= 1 else {
+                return nil
+            }
+            defer {
+                lastReportTime = now
+                lateCount = 0
+                gapCount = 0
+                maximumRenderTime = 0
+            }
+            guard lateCount > 0 || gapCount > 0 else {
+                return nil
+            }
+            return String(format: "SC-55 underrun: late %d, gaps %d, max render %.1fms / %.1fms",
+                          lateCount, gapCount, maximumRenderTime * 1000, duration * 1000)
+        }
+    }
+}
+
 /// 게스트의 MIDI 메시지를 Nuked SC-55 로 연주한다.
 ///
 /// ROM 폴더와 음량은 프로필이 아니라 `UserDefaults` 에 저장하므로 모든 프로필에 함께 적용된다.
@@ -48,6 +112,7 @@ final class SC55Synthesizer: ObservableObject {
     private static let folderDefaultsKey = "SC55ROMFolder"
     private static let volumeDefaultsKey = "SC55Volume"
     private static let framesPerBuffer = 512
+    private static let sampleRate = 64000.0
     /// 미리 만들어 두는 버퍼 수. 64kHz 에서 48ms 분량이다.
     private static let bufferCount = 6
     /// 음원이 받지 못하고 밀린 메시지의 최대 크기.
@@ -118,6 +183,7 @@ final class SC55Synthesizer: ObservableObject {
     private var gain: Float = 1
     /// 멈추기 전에 예약한 버퍼의 완료 알림을 구별하는 번호.
     private var generation = 0
+    private let underrunMonitor = SC55UnderrunMonitor()
 
     /// - Parameter userDefaults: ROM 폴더와 음량을 저장할 곳.
     init(userDefaults: UserDefaults = .standard) {
@@ -380,7 +446,7 @@ final class SC55Synthesizer: ObservableObject {
         guard buffers.isEmpty else {
             return
         }
-        let format = AVAudioFormat(standardFormatWithSampleRate: 64000, channels: 2)!
+        let format = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 2)!
         engine.attach(player)
         try engine.connectNode(player, to: engine.mainMixerNode, format: format)
         player.volume = gain
@@ -403,6 +469,7 @@ final class SC55Synthesizer: ObservableObject {
 
     private func restartPlayback() throws {
         generation += 1
+        underrunMonitor.restart(generation: generation)
         player.stop()
         if !engine.isRunning {
             try engine.start()
@@ -425,6 +492,8 @@ final class SC55Synthesizer: ObservableObject {
         guard isRunning, generation == self.generation, let channels = buffer.floatChannelData else {
             return
         }
+        let duration = Double(Self.framesPerBuffer) / Self.sampleRate
+        let startTime = ProcessInfo.processInfo.systemUptime
         // 음원의 수신 버퍼가 가득 차면 나머지는 다음 버퍼에서 보낸다.
         pendingBytes.consume(chunkSize: 1024) { SC55_Send($0, $0.count) }
         guard SC55_Render(channels[0], channels[1], Self.framesPerBuffer) else {
@@ -432,7 +501,13 @@ final class SC55Synthesizer: ObservableObject {
             return
         }
         buffer.frameLength = AVAudioFrameCount(Self.framesPerBuffer)
-        player.scheduleBuffer(buffer, completionCallbackType: .dataConsumed) { [weak self] _ in
+        let now = ProcessInfo.processInfo.systemUptime
+        underrunMonitor.bufferScheduled(renderTime: now - startTime, duration: duration)
+        if let report = underrunMonitor.report(now: now, duration: duration) {
+            NSLog("%@", report)
+        }
+        player.scheduleBuffer(buffer, completionCallbackType: .dataConsumed) { [weak self, underrunMonitor] _ in
+            underrunMonitor.bufferConsumed(generation: generation)
             self?.worker.async {
                 self?.schedule(buffer, generation: generation)
             }

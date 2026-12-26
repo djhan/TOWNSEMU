@@ -210,6 +210,28 @@ final class SC55SynthesizerTests: XCTestCase {
         XCTAssertFalse(synthesizer.isPlaying)
     }
 
+    /// 버퍼가 바닥났거나 계산이 늦었을 때만, 최대 1초에 한 번 보고해야 한다.
+    func testUnderrunIsReportedOnlyWhenAudioStarves() {
+        let monitor = SC55UnderrunMonitor()
+        monitor.restart(generation: 1)
+        monitor.bufferScheduled(renderTime: 0.002, duration: 0.008)
+        monitor.bufferScheduled(renderTime: 0.002, duration: 0.008)
+        monitor.bufferConsumed(generation: 1)
+        XCTAssertNil(monitor.report(now: 10, duration: 0.008))
+
+        monitor.bufferConsumed(generation: 1)
+        monitor.bufferScheduled(renderTime: 0.0124, duration: 0.008)
+        XCTAssertNil(monitor.report(now: 10.5, duration: 0.008))
+        XCTAssertEqual(monitor.report(now: 11, duration: 0.008), "SC-55 underrun: late 1, gaps 1, max render 12.4ms / 8.0ms")
+        XCTAssertNil(monitor.report(now: 12, duration: 0.008))
+
+        // 다시 시작하기 전에 예약한 버퍼의 완료 알림은 세지 않는다.
+        monitor.restart(generation: 2)
+        monitor.bufferScheduled(renderTime: 0.002, duration: 0.008)
+        monitor.bufferConsumed(generation: 1)
+        XCTAssertNil(monitor.report(now: 13, duration: 0.008))
+    }
+
     /// 실제 오디오 출력으로 연주, 일시정지, 폴더 변경, 정지를 해도 실패하지 않아야 한다.
     func testPlaybackLifecycle() throws {
         try writeSilentROMs()
