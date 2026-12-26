@@ -3,9 +3,9 @@ import UniformTypeIdentifiers
 
 /// 파일 패널과 확인창이 필요한 메뉴 동작.
 extension AppDelegate {
-    static let floppyExtensions = ["d77", "d88", "rdd", "bin", "xdf"]
+    static let floppyExtensions = ["d77", "d88", "rdd", "hdm", "img", "fdi", "bin", "xdf"]
     static let hardDiskExtensions = ["h0", "h1", "h2", "h3", "hd", "hdd", "hdi", "hdm", "bin"]
-    static let cdExtensions = ["cue", "iso", "mds", "ccd"]
+    static let cdExtensions = ["cue", "iso", "mds", "ccd", "bin", "img"]
     private static let maximumHardDiskMegabytes = 1024
 
     // MARK: - 패널
@@ -35,14 +35,17 @@ extension AppDelegate {
 
     /// 실행 전에 확인을 받는다.
     ///
-    /// - Parameter isDestructive: 되돌릴 수 없는 동작이면 `true`.
+    /// - Parameters:
+    ///   - cancel: 실행하지 않는 버튼의 제목.
+    ///   - isDestructive: 되돌릴 수 없는 동작이면 `true`.
     /// - Returns: 사용자가 `action` 버튼을 누르면 `true`.
-    private func confirm(_ message: String, information: String = "", action: String, isDestructive: Bool = false) -> Bool {
+    private func confirm(_ message: String, information: String = "", action: String,
+                         cancel: String = String(localized: "Cancel"), isDestructive: Bool = false) -> Bool {
         let alert = NSAlert()
         alert.messageText = message
         alert.informativeText = information
         alert.addButton(withTitle: action).hasDestructiveAction = isDestructive
-        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: cancel)
         return alert.runModal() == .alertFirstButtonReturn
     }
 
@@ -163,7 +166,8 @@ extension AppDelegate {
     func createFloppyImage(kilobytes: Int) {
         guard let url = chooseDestination(title: String(localized: "Create Floppy Disk Image"),
                                           name: "disk.d77",
-                                          extensions: Self.floppyExtensions),
+                                          // FDI 는 헤더가 필요한 형식이라 만들 수 없다.
+                                          extensions: Self.floppyExtensions.filter { $0 != "fdi" }),
               let image = TownsVirtualMachine.blankFloppyImage(withKilobytes: kilobytes, pathExtension: url.pathExtension) else {
             return
         }
@@ -271,8 +275,8 @@ extension AppDelegate {
     /// 전원을 껐다 켜면 잃는 것을 알리고, 확인하면 다시 시작한다.
     func confirmRestart() {
         let information = String(localized: """
-        The virtual machine will start again with the current settings. Unsaved work in the virtual machine will be lost, and \
-        the CD and floppy drives will return to the disks set in the profile.
+        The virtual machine will start again with the current settings and the disks selected in the menus. \
+        Unsaved work in the virtual machine will be lost.
         """)
         if confirm(String(localized: "Power off and restart the virtual machine?"),
                    information: [information, unsavedFloppyWarning].compactMap { $0 }.joined(separator: "\n\n"),
@@ -306,13 +310,94 @@ extension AppDelegate {
 
     // MARK: - 디스크
 
+    // 메뉴에서 바꾼 디스크는 설정에도 반영해, 설정 창에 표시되고 다시 시작해도 유지되게 한다.
+
     func insertCD() {
-        perform(.insertCD, at: chooseFile(title: String(localized: "Select CD Image"), extensions: Self.cdExtensions))
+        insertCD(at: chooseFile(title: String(localized: "Select CD Image"), extensions: Self.cdExtensions))
+    }
+
+    /// CD 이미지를 넣는다.
+    ///
+    /// - Parameter url: `nil` 이면 아무것도 하지 않는다.
+    func insertCD(at url: URL?) {
+        perform(.insertCD, at: url) { [weak self] in
+            if let self, let url {
+                settings.cdPath = url.path
+            }
+        }
+    }
+
+    func ejectCD() {
+        virtualMachine.sendCommand("CDEJECT")
+        settings.cdPath = ""
     }
 
     func insertFloppy(drive: Int) {
-        perform(drive == 0 ? .insertFloppy0 : .insertFloppy1,
-                at: chooseFile(title: String(localized: "Select Floppy Disk Image"), extensions: Self.floppyExtensions))
+        insertFloppy(at: chooseFile(title: String(localized: "Select Floppy Disk Image"), extensions: Self.floppyExtensions),
+                     drive: drive)
+    }
+
+    /// 플로피 이미지를 넣는다. 쓰기 방지 설정은 새로 넣은 디스크의 상태를 따른다.
+    ///
+    /// - Parameters:
+    ///   - url: `nil` 이면 아무것도 하지 않는다.
+    ///   - drive: 드라이브 번호. 0 또는 1.
+    func insertFloppy(at url: URL?, drive: Int) {
+        perform(drive == 0 ? .insertFloppy0 : .insertFloppy1, at: url) { [weak self] in
+            guard let self, let url else {
+                return
+            }
+            settings.floppyPaths[drive] = url.path
+            setProtectionSetting(virtualMachine.machineState.floppyWriteProtectedMask & UInt8(1 << drive) != 0, drive: drive)
+        }
+    }
+
+    func ejectFloppy(drive: Int) {
+        virtualMachine.sendCommand("FD\(drive)EJECT")
+        settings.floppyPaths[drive] = ""
+    }
+
+    /// 넣은 플로피의 쓰기 방지를 바꾼다.
+    func setFloppyProtected(_ isProtected: Bool, drive: Int) {
+        virtualMachine.sendCommand("FD\(drive)\(isProtected ? "WP" : "UP")")
+        setProtectionSetting(isProtected, drive: drive)
+    }
+
+    private func setProtectionSetting(_ isProtected: Bool, drive: Int) {
+        if drive == 0 {
+            settings.protectsFloppy0 = isProtected
+        } else {
+            settings.protectsFloppy1 = isProtected
+        }
+    }
+
+    func selectHardDisk(device: Int) {
+        if let url = chooseFile(title: String(localized: "Select Hard Disk Image"), extensions: Self.hardDiskExtensions) {
+            setHardDiskPath(url.path, device: device)
+        }
+    }
+
+    /// 하드 디스크 이미지를 설정에 반영한다. 실행 중에는 바꿔 끼울 수 없으므로 다시 시작할지 묻는다.
+    ///
+    /// - Parameters:
+    ///   - path: 비어 있으면 연결을 끊는다.
+    ///   - device: SCSI ID. 0–6.
+    func setHardDiskPath(_ path: String, device: Int) {
+        settings.hardDiskPaths[device] = path
+        guard virtualMachine.isRunning else {
+            return
+        }
+        let information = String(localized: """
+        Hard disks cannot be changed while the virtual machine is running. If you restart now, unsaved work in the virtual \
+        machine will be lost.
+        """)
+        if confirm(String(localized: "Restart the virtual machine to apply the hard disk change?"),
+                   information: [information, unsavedFloppyWarning].compactMap { $0 }.joined(separator: "\n\n"),
+                   action: String(localized: "Restart Now"),
+                   cancel: String(localized: "Later"),
+                   isDestructive: true) {
+            restartVirtualMachine()
+        }
     }
 
     // MARK: - 사운드

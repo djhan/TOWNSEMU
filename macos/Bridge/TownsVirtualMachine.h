@@ -127,6 +127,15 @@ typedef NS_ENUM(NSInteger, TownsFileOperation) {
 /// 변경 내용을 저장하지 못한 플로피 이미지. 코어가 계속 다시 시도하며, 성공하면 `nil` 이 된다.
 @property (nonatomic, readonly, nullable) NSURL *unsavedFloppyURL;
 
+/// CD 드라이브에 들어 있는 이미지. `.bin` 이나 `.img` 를 골랐으면 실제로 연 `.cue` 이다. 비어 있으면 `nil`.
+@property (nonatomic, readonly, nullable) NSURL *cdImageURL;
+
+/// 플로피 드라이브에 들어 있는 이미지.
+///
+/// - Parameter drive: 드라이브 번호. 0 또는 1.
+/// - Returns: 드라이브가 비어 있거나 실행 중이 아니면 `nil`.
+- (nullable NSURL *)floppyImageURLAtDrive:(NSInteger)drive;
+
 /// VM 스레드에서 파일 작업을 실행한다.
 ///
 /// - Parameter completion: 메인 스레드에서 호출된다. 성공하면 `error` 는 `nil` 이다.
@@ -165,8 +174,11 @@ typedef NS_ENUM(NSInteger, TownsFileOperation) {
 
 #pragma mark - 입력
 
-/// 마우스 좌표 대신 이동량을 전달해야 하는지 여부.
-@property (nonatomic, readonly) BOOL usesDifferentialMouse;
+/// 마우스를 창에 가두고 게스트에 전달하는 중인지 여부. 바꾸면 전달하지 않은 이동량을 버린다.
+///
+/// 캡처하는 동안에는 실제 FM TOWNS 마우스처럼 항상 이동량을 게임 포트로 보내고, 그 외에는 게스트의 마우스를 움직이지 않는다.
+/// 프로필의 `usesDifferentialMouse` 와는 관계없다.
+@property (nonatomic, getter=isMouseCaptured) BOOL mouseCaptured;
 
 /// - Parameter key: `FSKEY_*` 키코드. 키 반복도 그대로 전달한다.
 - (void)keyDown:(NSInteger)key;
@@ -178,8 +190,12 @@ typedef NS_ENUM(NSInteger, TownsFileOperation) {
 /// 창이 포커스를 잃어 key up 을 받지 못할 때 모든 키와 버튼을 놓는다.
 - (void)releaseAllInput;
 
+/// `TGMOUSE` 처럼 호스트 커서의 위치를 직접 묻는 게스트 드라이버에 좌표를 알린다. 게임 포트의 마우스는 움직이지 않는다.
+///
 /// - Parameter location: 게스트 화면의 픽셀 좌표. 왼쪽 위가 원점이다.
 - (void)moveMouseTo:(CGPoint)location;
+
+/// 게임 포트의 마우스를 움직인다. 캡처 중이 아니면 무시한다.
 - (void)moveMouseByDeltaX:(NSInteger)deltaX deltaY:(NSInteger)deltaY;
 - (void)setMouseButton:(TownsMouseButton)button pressed:(BOOL)pressed;
 

@@ -172,6 +172,70 @@ final class MainMenuTests: XCTestCase {
         }
     }
 
+    /// 메뉴에서 바꾼 디스크가 메뉴의 첫 항목과 설정에 함께 반영되어야 한다.
+    func testDisksFollowMenus() throws {
+        try startMachine()
+        let settings = application.settings
+        func title(_ menuTitle: String) throws -> String {
+            let item = try XCTUnwrap(menu.item(withTitle: menuTitle)?.submenu?.items.first)
+            XCTAssertFalse(isEnabled(item))
+            return item.title
+        }
+        XCTAssertTrue(AppDelegate.floppyExtensions.contains("hdm"))
+        for drive in 0..<2 {
+            let name = "FD\(drive)"
+            XCTAssertEqual(try title(name), "Empty")
+            let url = directory.appending(path: "사용자 디스크 \(drive).hdm")
+            try XCTUnwrap(TownsVirtualMachine.blankFloppyImage(withKilobytes: 1232, pathExtension: "hdm")).write(to: url)
+            application.insertFloppy(at: url, drive: drive)
+            try waitUntil("inserted") { settings.floppyPaths[drive] == url.path }
+            XCTAssertEqual(machine.floppyImageURL(atDrive: drive)?.path, url.path)
+            XCTAssertEqual(try title(name), url.lastPathComponent)
+
+            let isProtected = { drive == 0 ? settings.protectsFloppy0 : settings.protectsFloppy1 }
+            let protect = try item(name, "Write Protect")
+            try choose(protect)
+            XCTAssertTrue(isProtected())
+            try waitUntil("protected") { isChecked(protect) }
+            // 새로 넣은 디스크는 이전 디스크의 쓰기 방지를 물려받지 않는다.
+            application.insertFloppy(at: url, drive: drive)
+            try waitUntil("unprotected") { !isProtected() }
+
+            try choose(try item(name, "Eject"))
+            XCTAssertEqual(settings.floppyPaths[drive], "")
+            try waitUntil("ejected") { machine.floppyImageURL(atDrive: drive) == nil }
+            XCTAssertEqual(try title(name), "Empty")
+        }
+
+        XCTAssertEqual(try title("CD-ROM"), "No Disc")
+        let discURL = directory.appending(path: "disc.iso")
+        try Data(count: 2048 * 300).write(to: discURL)
+        application.insertCD(at: discURL)
+        try waitUntil("inserted") { settings.cdPath == discURL.path }
+        XCTAssertEqual(machine.cdImageURL?.path, discURL.path)
+        XCTAssertEqual(try title("CD-ROM"), "disc.iso")
+        try choose(try item("CD-ROM", "Eject"))
+        XCTAssertEqual(settings.cdPath, "")
+        try waitUntil("ejected") { machine.cdImageURL == nil }
+    }
+
+    func testHardDiskMenuUpdatesSettings() throws {
+        let titles = try XCTUnwrap(menu.item(withTitle: "HDD")?.submenu).items.map(\.title)
+        XCTAssertEqual(titles, (0...6).map { "SCSI ID \($0)" })
+        let items = try XCTUnwrap(item("HDD", "SCSI ID 6").submenu).items
+        let eject = try item("HDD", "SCSI ID 6", "Eject")
+        XCTAssertFalse(isEnabled(items[0]))
+        XCTAssertEqual(items[0].title, "Empty")
+        XCTAssertFalse(isEnabled(eject))
+
+        application.setHardDiskPath("/내 폴더/disk.h0", device: 6)
+        XCTAssertEqual(application.settings.hardDiskPaths, ["", "", "", "", "", "", "/내 폴더/disk.h0"])
+        XCTAssertFalse(isEnabled(items[0]))
+        XCTAssertEqual(items[0].title, "disk.h0")
+        try choose(eject)
+        XCTAssertEqual(application.settings.hardDiskPaths[6], "")
+    }
+
     func testFileOperations() throws {
         try startMachine()
         let missing = directory.appending(path: "없는 파일.iso")

@@ -39,6 +39,8 @@ public:
 		TownsMachineState machine{};
 		unsigned int gamePort[TOWNS_NUM_GAMEPORTS] = {};
 		std::string unsavedFloppyPath;
+		std::string cdImagePath;
+		std::string floppyImagePaths[2];
 	};
 
 	void send(std::string command) {
@@ -72,6 +74,9 @@ public:
 			outsideWorld->commandQueue.pop();
 			interpreter.Execute(vmThread, towns, outsideWorld, sound, command);
 		}
+		// 좌표에 맞추는 방식은 TBIOS 를 쓰지 않는 게임에서 커서를 멈추게 하거나 화면 밖으로 밀어낸다.
+		// 프로필이나 가운데 버튼(`TOGGLE DIFFMOUSE`)으로 바뀌어도 되돌린다.
+		outsideWorld->differentialMouseIntegration = true;
 		updateState(vmThread, towns);
 	}
 
@@ -95,10 +100,14 @@ private:
 			machine.keyboardMode = 3;
 			break;
 		}
-		machine.cdInserted = towns.cdrom.state.GetDisc().GetNumTracks() > 0;
+		const auto &disc = towns.cdrom.state.GetDisc();
+		machine.cdInserted = disc.GetNumTracks() > 0;
+		lastState.cdImagePath = machine.cdInserted ? disc.fName : "";
 		for (int drive = 0; drive < 2; ++drive) {
+			lastState.floppyImagePaths[drive].clear();
 			if (const auto *image = towns.fdc.GetDriveImageFile(drive)) {
 				machine.floppyInsertedMask |= 1 << drive;
+				lastState.floppyImagePaths[drive] = image->fName;
 				machine.floppyWriteProtectedMask |= image->img.WriteProtected(towns.fdc.state.drive[drive].diskIndex) << drive;
 			}
 		}
@@ -210,6 +219,7 @@ struct Session {
 	TownsDisplaySettings displaySettings{};
 	/// 누름이 VM 에 전달되기 전에 들어와 미뤄 둔 버튼 놓기. 인덱스는 `TownsMouseButton`.
 	bool deferredReleases[3] = {};
+	bool mouseCaptured = false;
 
 	/// 메인 스레드 전용 입력 상태. `Interval` 이 VM 스레드로 넘긴다.
 	FsSimpleWindowConnection::DeviceAndEvent &input() {
@@ -234,6 +244,14 @@ struct Session {
 		*states[button] = pressed;
 		mouse.evt = pressed ? pressEvents[button] : releaseEvents[button];
 		input().mouseEvents.push_back(mouse);
+	}
+
+	void setMouseCaptured(bool captured) {
+		mouseCaptured = captured;
+		std::fill(std::begin(input().mouseMoveXY), std::end(input().mouseMoveXY), 0);
+		std::lock_guard<std::mutex> lock(window->deviceStateLock);
+		auto &pending = window->sharedEx.readyToSend.mouseMoveXY;
+		std::fill(std::begin(pending), std::end(pending), 0);
 	}
 
 	void processInterval() {
@@ -275,6 +293,11 @@ struct Session {
 		});
 	}
 };
+
+/// - Returns: 경로가 비어 있으면 `nil`.
+NSURL *makeFileURL(const std::string &path) {
+	return path.empty() ? nil : [NSURL fileURLWithFileSystemRepresentation:path.c_str() isDirectory:NO relativeToURL:nil];
+}
 
 NSError *makeError(TownsVirtualMachineError code, NSString *description) {
 	return [NSError errorWithDomain:TownsVirtualMachineErrorDomain
@@ -447,8 +470,18 @@ std::vector<std::string> missingROMFiles(const std::string &directory, const std
 }
 
 - (NSURL *)unsavedFloppyURL {
-	auto path = _session ? _session->commandQueue.state().unsavedFloppyPath : std::string();
-	return path.empty() ? nil : [NSURL fileURLWithFileSystemRepresentation:path.c_str() isDirectory:NO relativeToURL:nil];
+	return _session ? makeFileURL(_session->commandQueue.state().unsavedFloppyPath) : nil;
+}
+
+- (NSURL *)cdImageURL {
+	return _session ? makeFileURL(_session->commandQueue.state().cdImagePath) : nil;
+}
+
+- (NSURL *)floppyImageURLAtDrive:(NSInteger)drive {
+	if (!_session || drive < 0 || drive >= 2) {
+		return nil;
+	}
+	return makeFileURL(_session->commandQueue.state().floppyImagePaths[drive]);
 }
 
 - (void)performFileOperation:(TownsFileOperation)operation
@@ -572,12 +605,14 @@ std::vector<std::string> missingROMFiles(const std::string &directory, const std
 
 #pragma mark - 입력
 
-- (BOOL)usesDifferentialMouse {
-	if (!_session) {
-		return NO;
+- (BOOL)isMouseCaptured {
+	return _session && _session->mouseCaptured;
+}
+
+- (void)setMouseCaptured:(BOOL)mouseCaptured {
+	if (_session) {
+		_session->setMouseCaptured(mouseCaptured);
 	}
-	std::lock_guard<std::mutex> lock(_session->window->deviceStateLock);
-	return _session->window->shared.differentialMouseIntegration;
 }
 
 - (void)keyDown:(NSInteger)key {
@@ -618,11 +653,14 @@ std::vector<std::string> missingROMFiles(const std::string &directory, const std
 		auto &mouse = _session->input().lastKnownMouse;
 		mouse.mx = (int)floor(location.x);
 		mouse.my = (int)floor(location.y);
+		_session->commandQueue.perform([x = mouse.mx, y = mouse.my](TownsThread &, FMTownsCommon &towns) {
+			towns.NotifyLastKnownHostMousePosition(x, y);
+		});
 	}
 }
 
 - (void)moveMouseByDeltaX:(NSInteger)deltaX deltaY:(NSInteger)deltaY {
-	if (_session) {
+	if (self.mouseCaptured) {
 		_session->input().mouseMoveXY[0] += (int)deltaX;
 		_session->input().mouseMoveXY[1] += (int)deltaY;
 	}

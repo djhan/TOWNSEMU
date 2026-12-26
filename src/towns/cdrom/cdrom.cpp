@@ -564,6 +564,11 @@ unsigned int TownsCDROM::LoadDiscImage(const std::string &fName)
 {
 	while(AsyncWaveReader::STATE_BUSY==waveReader.GetState());
 
+	if(CDDA_PLAYING==state.CDDAState || CDDA_PAUSED==state.CDDAState)
+	{
+		StopCDDA();
+	}
+
 	std::string ext=cpputil::GetExtension(fName.c_str());
 	cpputil::Capitalize(ext);
 	if(".BIN"==ext || ".IMG"==ext)
@@ -588,10 +593,14 @@ unsigned int TownsCDROM::LoadDiscImage(const std::string &fName)
 		}
 	}
 
-	state.discChanged=true;
-	state.lidClosed=true;
-	state.lidLocked=false;
-	return state.GetDisc().Open(cpputil::FindFileWithSearchPaths(fName,searchPaths));
+	auto errCode=state.GetDisc().Open(cpputil::FindFileWithSearchPaths(fName,searchPaths));
+	if(DiscImage::ERROR_NOERROR==errCode)
+	{
+		state.discChanged=true;
+		state.lidClosed=true;
+		state.lidLocked=false;
+	}
+	return errCode;
 }
 
 void TownsCDROM::Eject(void)

@@ -28,7 +28,7 @@ final class DisplayView: NSView {
     private(set) var isMouseCaptured = false
     /// 캡처를 시작하려고 누른 버튼을 아직 떼지 않았는지 여부.
     private var isCaptureClick = false
-    /// 캡처 중 게스트에 전달하는 마우스 좌표.
+    /// 캡처 중인 커서가 있을 게스트 화면 좌표. 이동량을 쓰지 않는 게스트 드라이버에 알려 준다.
     private var capturedLocation = CGPoint.zero
     private var pressedButtons: Set<TownsMouseButton> = []
     /// 이 시각(시스템 가동 시간) 이전의 마우스 이동은 무시한다.
@@ -348,26 +348,45 @@ final class DisplayView: NSView {
                        y: min(max(location.y + delta.y * imageSize.height / imageRect.height, 0), max(imageSize.height - 1, 0)))
     }
 
-    /// 캡처 중일 때만 마우스의 움직임을 전달한다. 설정에 따라 이동량 또는 게스트 화면 좌표를 보낸다.
+    /// 마우스 이동량을 창의 배율에 맞춰 게스트 픽셀로 바꾼다.
+    ///
+    /// ```swift
+    /// // 2배로 확대한 창에서 3포인트 움직이면 1픽셀을 전달하고 0.5픽셀을 남긴다.
+    /// let (delta, remainder) = DisplayView.scaledMouseDelta(from: CGPoint(x: 3, y: 0), remainder: .zero,
+    ///                                                       imageSize: imageSize, imageRect: imageRect)
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - movement: 화면에서 움직인 거리(포인트).
+    ///   - remainder: 지난번에 전달하지 못한 1 픽셀 미만의 이동량.
+    ///   - imageSize: 게스트 화면의 픽셀 크기.
+    ///   - imageRect: 뷰 안에서 게스트 화면이 차지하는 영역. 비어 있으면 배율을 적용하지 않는다.
+    /// - Returns: 전달할 정수 이동량과, 다음번에 더할 나머지.
+    static func scaledMouseDelta(from movement: CGPoint, remainder: CGPoint,
+                                 imageSize: CGSize, imageRect: CGRect) -> (delta: CGPoint, remainder: CGPoint) {
+        let hasImage = imageSize.width > 0 && imageSize.height > 0 && imageRect.width > 0 && imageRect.height > 0
+        let x = remainder.x + movement.x * (hasImage ? imageSize.width / imageRect.width : 1)
+        let y = remainder.y + movement.y * (hasImage ? imageSize.height / imageRect.height : 1)
+        let delta = CGPoint(x: x.rounded(.towardZero), y: y.rounded(.towardZero))
+        return (delta, CGPoint(x: x - delta.x, y: y - delta.y))
+    }
+
+    /// 캡처 중일 때만 마우스의 이동량을 전달한다.
     private func updateMouseLocation(with event: NSEvent) {
         guard isMouseCaptured, event.timestamp >= ignoredMotionDeadline else {
             return
         }
-        guard virtualMachine.usesDifferentialMouse else {
-            capturedLocation = Self.capturedLocation(from: capturedLocation,
-                                                     movedBy: CGPoint(x: event.deltaX, y: event.deltaY),
-                                                     imageSize: imageSize,
-                                                     imageRect: imageRect)
-            virtualMachine.moveMouse(to: capturedLocation)
-            return
-        }
-        mouseRemainder.x += event.deltaX
-        mouseRemainder.y += event.deltaY
-        let deltaX = mouseRemainder.x.rounded(.towardZero)
-        let deltaY = mouseRemainder.y.rounded(.towardZero)
-        mouseRemainder.x -= deltaX
-        mouseRemainder.y -= deltaY
-        virtualMachine.moveMouse(byDeltaX: Int(deltaX), deltaY: Int(deltaY))
+        let movement = CGPoint(x: event.deltaX, y: event.deltaY)
+        let scaled = Self.scaledMouseDelta(from: movement, remainder: mouseRemainder, imageSize: imageSize, imageRect: imageRect)
+        mouseRemainder = scaled.remainder
+        virtualMachine.moveMouse(byDeltaX: Int(scaled.delta.x), deltaY: Int(scaled.delta.y))
+        moveCapturedLocation(by: movement)
+    }
+
+    /// 이동량을 쓰지 않는 게스트 드라이버에 알려 줄 좌표를 옮긴다.
+    private func moveCapturedLocation(by movement: CGPoint) {
+        capturedLocation = Self.capturedLocation(from: capturedLocation, movedBy: movement, imageSize: imageSize, imageRect: imageRect)
+        virtualMachine.moveMouse(to: capturedLocation)
     }
 
     override func mouseMoved(with event: NSEvent) { updateMouseLocation(with: event) }
@@ -394,12 +413,7 @@ final class DisplayView: NSView {
         guard !isMouseCaptured, virtualMachine.isRunning, window?.isKeyWindow == true, bounds.contains(point) else {
             return
         }
-        capturedLocation = Self.capturedLocation(from: Self.guestLocation(of: point, imageSize: imageSize, imageRect: imageRect),
-                                                 movedBy: .zero,
-                                                 imageSize: imageSize,
-                                                 imageRect: imageRect)
         setMouseCaptured(true)
-        virtualMachine.moveMouse(to: capturedLocation)
     }
 
     override func rightMouseDown(with event: NSEvent) { setButton(.right, pressed: true) }
@@ -439,11 +453,18 @@ final class DisplayView: NSView {
         }
         isMouseCaptured = captures
         mouseRemainder = .zero
-        CGAssociateMouseAndMouseCursorPosition(captures ? 0 : 1)
+        virtualMachine.isMouseCaptured = captures
         if captures {
+            if let window {
+                capturedLocation = Self.guestLocation(of: convert(window.mouseLocationOutsideOfEventStream, from: nil),
+                                                      imageSize: imageSize, imageRect: imageRect)
+                moveCapturedLocation(by: .zero)
+            }
             centerCapturedCursor()
+            CGAssociateMouseAndMouseCursorPosition(0)
             NSCursor.hide()
         } else {
+            CGAssociateMouseAndMouseCursorPosition(1)
             // 버튼을 누른 채 해제하면 뗌 이벤트가 전달되지 않으므로 여기서 놓는다.
             pressedButtons.forEach { setButton($0, pressed: false) }
             NSCursor.unhide()
@@ -456,6 +477,8 @@ final class DisplayView: NSView {
             return
         }
         let center = window.convertPoint(toScreen: convert(CGPoint(x: bounds.midX, y: bounds.midY), to: nil))
+        // 커서를 옮긴 뒤 0.25초 동안 마우스 이벤트가 막히지 않게 한다.
+        CGEventSource(stateID: .combinedSessionState)?.localEventsSuppressionInterval = 0
         CGWarpMouseCursorPosition(CGPoint(x: center.x, y: primaryScreen.frame.maxY - center.y))
         // 커서를 옮긴 거리가 다음 이벤트의 이동량에 섞여 들어올 수 있다.
         ignoredMotionDeadline = ProcessInfo.processInfo.systemUptime + 0.025

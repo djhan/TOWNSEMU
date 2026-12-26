@@ -42,6 +42,7 @@ final class EmulatorWindowController: NSWindowController, NSWindowDelegate {
         window.backgroundColor = .black
         window.contentMinSize = NSSize(width: 320, height: 240 + StatusBarView.height)
         window.collectionBehavior.insert(.fullScreenPrimary)
+        window.acceptsMouseMovedEvents = true
         super.init(window: window)
 
         let contentView = NSView()

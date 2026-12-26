@@ -30,6 +30,29 @@ final class DisplayGeometryTests: XCTestCase {
         XCTAssertEqual(DisplayView.capturedLocation(from: start, movedBy: .zero, imageSize: .zero, imageRect: .zero), start)
     }
 
+    /// 이동량은 창의 배율을 따르고, 1 픽셀 미만은 양방향 모두 다음 이동에 더해져야 한다.
+    func testMouseDeltaScalesAndKeepsRemainder() {
+        let rect = CGRect(x: 0, y: 0, width: 1600, height: 1200)
+        var remainder = CGPoint.zero
+        var total = CGPoint.zero
+        for _ in 0..<10 {
+            let scaled = DisplayView.scaledMouseDelta(from: CGPoint(x: 1, y: -1), remainder: remainder,
+                                                      imageSize: imageSize, imageRect: rect)
+            XCTAssertEqual(scaled.delta.x, scaled.delta.x.rounded())
+            XCTAssertLessThan(abs(scaled.remainder.x), 1)
+            remainder = scaled.remainder
+            total.x += scaled.delta.x
+            total.y += scaled.delta.y
+        }
+        XCTAssertEqual(total.x + remainder.x, 4, accuracy: 0.0001)
+        XCTAssertEqual(total.y + remainder.y, -4, accuracy: 0.0001)
+
+        let unscaled = DisplayView.scaledMouseDelta(from: CGPoint(x: 3, y: -2), remainder: CGPoint(x: 0.5, y: 0),
+                                                    imageSize: .zero, imageRect: .zero)
+        XCTAssertEqual(unscaled.delta, CGPoint(x: 3, y: -2))
+        XCTAssertEqual(unscaled.remainder, CGPoint(x: 0.5, y: 0))
+    }
+
     func testImageFillsViewWithoutAspectRatio() {
         let rect = DisplayView.imageRect(imageSize: imageSize, in: CGSize(width: 1000, height: 500), maintainsAspectRatio: false)
         XCTAssertEqual(rect, CGRect(x: 0, y: 0, width: 1000, height: 500))

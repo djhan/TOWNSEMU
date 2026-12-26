@@ -58,7 +58,7 @@ public:
 		MOUSE_STATIONARY_COUNT=4
 	};
 	bool mouseIntegrationActive=false;
-	int lastMx,lastMy,mouseStationaryCount=MOUSE_STATIONARY_COUNT;
+	int lastMx=0,lastMy=0,mouseStationaryCount=MOUSE_STATIONARY_COUNT;
 	bool differentialMouseIntegration=false;
 
 	// Wing Commander and Strike Commander series can be configured to use mouse as joystick.

@@ -1105,6 +1105,22 @@
         }
       }
     },
+    "Empty" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비어 있음"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空"
+          }
+        }
+      }
+    },
     "Emulates 1x CD read and seek times. Reading faster breaks the audio and freezes DAPS replays." : {
       "localizations" : {
         "ko" : {
@@ -1489,6 +1505,22 @@
         }
       }
     },
+    "Hard disks cannot be changed while the virtual machine is running. If you restart now, unsaved work in the virtual machine will be lost." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가상 머신이 실행 중일 때는 하드 디스크를 바꿀 수 없습니다. 지금 재시작하면 가상 머신에서 저장하지 않은 작업은 사라집니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仮想マシンの実行中はハードディスクを変更できません。今すぐ再起動すると、仮想マシンで保存していない作業は失われます。"
+          }
+        }
+      }
+    },
     "Hard disks work faster, but some software may not be compatible." : {
       "localizations" : {
         "ko" : {
@@ -1773,6 +1805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "LANカード（ラトックREX-3586、実験的）"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나중에"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後で"
           }
         }
       }
@@ -2433,6 +2481,22 @@
         }
       }
     },
+    "No Disc" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "디스크 없음"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ディスクなし"
+          }
+        }
+      }
+    },
     "None" : {
       "localizations" : {
         "ko" : {
@@ -2973,6 +3037,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tsugaruを終了しますか？"
+          }
+        }
+      }
+    },
+    "Restart Now" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 재시작"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ再起動"
+          }
+        }
+      }
+    },
+    "Restart the virtual machine to apply the hard disk change?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하드 디스크 변경 사항을 적용하려면 가상 머신을 재시작해야 합니다. 재시작하겠습니까?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハードディスクの変更を適用するには仮想マシンの再起動が必要です。再起動しますか？"
           }
         }
       }
@@ -3597,6 +3693,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フロッピーディスクイメージを選択…"
+          }
+        }
+      }
+    },
+    "Select Hard Disk Image" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하드 디스크 이미지 선택"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハードディスクイメージを選択"
+          }
+        }
+      }
+    },
+    "Select Hard Disk Image…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하드 디스크 이미지 선택…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハードディスクイメージを選択…"
           }
         }
       }
@@ -4321,22 +4449,6 @@
         }
       }
     },
-    "The virtual machine will start again with the current settings. Unsaved work in the virtual machine will be lost, and the CD and floppy drives will return to the disks set in the profile." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "현재 설정으로 가상 머신을 다시 시작합니다. 가상 머신에서 저장하지 않은 작업은 사라지며, CD와 플로피 드라이브는 프로필에 지정된 디스크로 돌아갑니다."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在の設定で仮想マシンを起動し直します。仮想マシンで保存していない作業は失われ、CDとフロッピードライブはプロファイルで指定したディスクに戻ります。"
-          }
-        }
-      }
-    },
     "The virtual machine starts from this saved state. Leave it blank to start normally." : {
       "localizations" : {
         "ko" : {
@@ -4349,6 +4461,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仮想マシンはこの保存状態から始まります。空欄にすると通常どおり起動します。"
+          }
+        }
+      }
+    },
+    "The virtual machine will start again with the current settings and the disks selected in the menus. Unsaved work in the virtual machine will be lost." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 설정과 메뉴에서 선택한 디스크로 가상 머신을 다시 시작합니다. 가상 머신에서 저장하지 않은 작업은 사라집니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在の設定とメニューで選択したディスクで仮想マシンを起動し直します。仮想マシンで保存していない作業は失われます。"
           }
         }
       }

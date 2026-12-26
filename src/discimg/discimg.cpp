@@ -146,7 +146,7 @@ unsigned int DiscImage::Open(const std::string &fName)
 	{
 		return OpenCUE(fName);
 	}
-	if(".BIN"==ext)
+	if(".BIN"==ext || ".IMG"==ext)
 	{
 		auto withoutExt=cpputil::RemoveExtension(fName.c_str());
 		auto cue=withoutExt+".cue";

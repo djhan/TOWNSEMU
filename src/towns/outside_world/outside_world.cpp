@@ -1356,9 +1356,14 @@ void Outside_World::ProcessMouse(class FMTownsCommon &towns,int lb,int mb,int rb
 
 	if(true==mouseIntegrationActive)
 	{
-		int diffX,diffY;
-		towns.ControlMouse(diffX,diffY,mx,my,towns.state.tbiosVersion);
-		if(-1<=diffX && diffX<=1 && -1<=diffY && diffY<=1) // Added tolerance.
+		int diffX=0,diffY=0;
+		if(true!=towns.ControlMouse(diffX,diffY,mx,my,towns.state.tbiosVersion))
+		{
+			// Mouse coordinate is unknown.  Mouse BIOS is not running yet, or the program does not use it.
+			mouseIntegrationActive=false;
+			towns.DontControlMouse();
+		}
+		else if(-1<=diffX && diffX<=1 && -1<=diffY && diffY<=1) // Added tolerance.
 		{
 			--mouseStationaryCount;
 			if(mouseStationaryCount<=0)

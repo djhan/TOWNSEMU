@@ -95,6 +95,36 @@ final class SC55SynthesizerTests: XCTestCase {
         XCTAssertEqual(failureCount, 1)
     }
 
+    /// 음원이 가끔 받지 못해도 모든 바이트가 순서대로 한 번씩 나와야 한다.
+    func testMIDIQueueKeepsOrderAcrossRefusals() {
+        var queue = MIDIByteQueue()
+        var expected: [UInt8] = []
+        var received: [UInt8] = []
+        for step in 0..<5000 {
+            let message = (0..<(step % 7 + 1)).map { UInt8(truncatingIfNeeded: step &* 31 &+ $0) }
+            queue.append(Data(message))
+            expected += message
+            var budget = step % 5
+            queue.consume(chunkSize: 3) { chunk in
+                XCTAssertTrue((1...3).contains(chunk.count))
+                guard budget > 0 else {
+                    return false
+                }
+                budget -= 1
+                received += chunk
+                return true
+            }
+            XCTAssertEqual(queue.count, expected.count - received.count)
+        }
+        queue.consume(chunkSize: 1024) { received += $0; return true }
+        XCTAssertEqual(queue.count, 0)
+        XCTAssertEqual(received, expected)
+
+        queue.append(Data([1, 2]))
+        queue.removeAll()
+        XCTAssertEqual(queue.count, 0)
+    }
+
     /// 코어는 음원 하나를 전역 상태로 가지므로 다른 테스트와 나누지 않고 한 번에 확인한다.
     func testCoreRendersAndRejectsOverflow() throws {
         try writeSilentROMs()

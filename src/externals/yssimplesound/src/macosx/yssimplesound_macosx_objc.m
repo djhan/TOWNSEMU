@@ -6,95 +6,134 @@
 
 #define PLAYBACK_RATE 44100
 #define PLAYBACK_CHANNELS 2
+#define STREAM_BUFFER_COUNT 4 // 20ms per buffer.  80ms in total.
+
+/* C structs hold Objective-C objects as void *.
+   YSOBJC_TRANSFER takes over an object just made by alloc, YSOBJC_RETAIN keeps an object owned by somebody else,
+   and YSOBJC_RELEASE gives up either of them.
+*/
+#if !__has_feature(objc_arc)
+#define YSOBJC_GET(type,ptr) ((type)(ptr))
+#define YSOBJC_TRANSFER(obj) ((void *)(obj))
+#define YSOBJC_RETAIN(obj) ((void *)[(obj) retain])
+#define YSOBJC_RELEASE(ptr) [(id)(ptr) release]
+#else
+#define YSOBJC_GET(type,ptr) ((__bridge type)(ptr))
+#define YSOBJC_TRANSFER(obj) ((void *)CFBridgingRetain(obj))
+#define YSOBJC_RETAIN(obj) ((void *)CFBridgingRetain(obj))
+#define YSOBJC_RELEASE(ptr) CFBridgingRelease(ptr)
+#endif
+
+/*! Counter shared with blocks that run in other threads.
+	A block retains the counter, not the C struct, so that a late block never touches a freed struct.
+	To ignore late blocks, replace the counter with a new one.
+*/
+@interface YsAVCounter : NSObject
+{
+@public
+	atomic_int value;
+}
+@end
+
+@implementation YsAVCounter
+@end
 
 struct YsAVAudioEngine
 {
-#if !__has_feature(objc_arc)
-    AVAudioEngine *enginePtr;
-    AVAudioMixerNode *mixerNodePtr;
-    AVAudioPlayerNode *primaryPlayerNodePtr;
-    AVAudioFormat *primaryAudioFormatPtr;
-#else
 	void *enginePtr;
 	void *mixerNodePtr;
 	void *primaryPlayerNodePtr;
 	void *primaryAudioFormatPtr;
-#endif
+	void *configurationChangeCounterPtr;
+	void *configurationObserverPtr;
 };
 
 extern struct YsAVAudioEngine *YsSimpleSound_OSX_CreateAudioEngine(void);
 extern void YsSimpleSound_OSX_DeleteAudioEngine(struct YsAVAudioEngine *engine);
 
+static void YsStartEngine(AVAudioEngine *enginePtr)
+{
+	NSError *err=nil;
+	if(YES!=[enginePtr startAndReturnError:&err])
+	{
+		printf("Error %ld\n",(long)[err code]);
+		printf("%s\n",[[err localizedDescription] UTF8String]);
+	}
+}
+
+/*! Convert signed 16-bit samples to PLAYBACK_RATE.  Number of output samples must be numSamplesIn*PLAYBACK_RATE/samplingRate or less.
+*/
+static void YsFillPCMBuffer(AVAudioPCMBuffer *PCMBufferPtr,const unsigned char wavByteData[],unsigned int samplingRate,unsigned int numChannels)
+{
+	const int64_t numSamplesOut=[PCMBufferPtr frameLength];
+	const int64_t stride=[PCMBufferPtr stride];
+	for(unsigned int ch=0; ch<PLAYBACK_CHANNELS; ++ch)
+	{
+		const unsigned char *channelSrcPtr=wavByteData+2*ch*(numChannels-1);
+		float *dstPtr=[PCMBufferPtr floatChannelData][ch];
+		for(int64_t i=0; i<numSamplesOut; ++i)
+		{
+			const int64_t srcIdx=(PLAYBACK_RATE==samplingRate ? i : i*samplingRate/PLAYBACK_RATE);
+			const unsigned char *srcPtr=channelSrcPtr+2*numChannels*srcIdx;
+			int data=(srcPtr[1]<<8)|srcPtr[0];
+			data=(data&0x7FFF)-(data&0x8000);
+			dstPtr[i*stride]=(float)data/32768.0f;
+		}
+	}
+}
 
 struct YsAVAudioEngine *YsSimpleSound_OSX_CreateAudioEngine(void)
 {
 	struct YsAVAudioEngine *engineInfoPtr=(struct YsAVAudioEngine *)malloc(sizeof(struct YsAVAudioEngine));
 
-    AVAudioEngine *enginePtr=[[AVAudioEngine alloc] init];
-    AVAudioMixerNode *mixerNodePtr=[enginePtr mainMixerNode];
-    AVAudioPlayerNode *primaryPlayerNodePtr=[[AVAudioPlayerNode alloc] init];
+	AVAudioEngine *enginePtr=[[AVAudioEngine alloc] init];
+	AVAudioMixerNode *mixerNodePtr=[enginePtr mainMixerNode];
+	AVAudioPlayerNode *primaryPlayerNodePtr=[[AVAudioPlayerNode alloc] init];
 	AVAudioFormat *primaryAudioFormatPtr=[[AVAudioFormat alloc] initStandardFormatWithSampleRate:PLAYBACK_RATE channels:PLAYBACK_CHANNELS];
+	YsAVCounter *configurationChangeCounterPtr=[[YsAVCounter alloc] init];
 
-    [enginePtr attachNode:primaryPlayerNodePtr];
-    [enginePtr connect:primaryPlayerNodePtr to:mixerNodePtr format:primaryAudioFormatPtr];
+	[enginePtr attachNode:primaryPlayerNodePtr];
+	[enginePtr connect:primaryPlayerNodePtr to:mixerNodePtr format:primaryAudioFormatPtr];
 
-    NSError *err=nil;
-    [enginePtr startAndReturnError:&err];
-    if(nil!=err)
-    {
-        printf("Error %ld\n",[err code]);
-        printf("%s\n",[[err localizedDescription] UTF8String]);
-    }
+	// The engine stops when the output device changes.  This block runs in an arbitrary thread, therefore it only leaves a note.
+	// The thread that plays the sound restarts the engine in YsSimpleSound_OSX_StreamPlayerReadyToAcceptNextSegment.
+	id observerPtr=[[NSNotificationCenter defaultCenter] addObserverForName:AVAudioEngineConfigurationChangeNotification object:enginePtr queue:nil usingBlock:^(NSNotification *notification){
+		atomic_store(&configurationChangeCounterPtr->value,1);
+	}];
 
-#if !__has_feature(objc_arc)
-    engineInfoPtr->enginePtr=enginePtr;
-    engineInfoPtr->mixerNodePtr=mixerNodePtr;
-	engineInfoPtr->primaryPlayerNodePtr=primaryPlayerNodePtr;
-	engineInfoPtr->primaryAudioFormatPtr=primaryAudioFormatPtr;
-#else
-	engineInfoPtr->enginePtr=(void *)CFBridgingRetain(enginePtr);
-	engineInfoPtr->mixerNodePtr=(void *)CFBridgingRetain(mixerNodePtr);
-	engineInfoPtr->primaryPlayerNodePtr=(void *)CFBridgingRetain(primaryPlayerNodePtr);
-	engineInfoPtr->primaryAudioFormatPtr=(void *)CFBridgingRetain(primaryAudioFormatPtr);
-#endif
+	YsStartEngine(enginePtr);
+
+	engineInfoPtr->enginePtr=YSOBJC_TRANSFER(enginePtr);
+	engineInfoPtr->mixerNodePtr=YSOBJC_RETAIN(mixerNodePtr);
+	engineInfoPtr->primaryPlayerNodePtr=YSOBJC_TRANSFER(primaryPlayerNodePtr);
+	engineInfoPtr->primaryAudioFormatPtr=YSOBJC_TRANSFER(primaryAudioFormatPtr);
+	engineInfoPtr->configurationChangeCounterPtr=YSOBJC_TRANSFER(configurationChangeCounterPtr);
+	engineInfoPtr->configurationObserverPtr=YSOBJC_RETAIN(observerPtr);
 
 	return engineInfoPtr;
 }
 
 void YsSimpleSound_OSX_DeleteAudioEngine(struct YsAVAudioEngine *engineInfoPtr)
 {
-    AVAudioEngine *enginePtr=nil;
-    AVAudioMixerNode *mixerNodePtr=nil;
-    AVAudioPlayerNode *primaryPlayerNodePtr=nil;
+	AVAudioEngine *enginePtr=YSOBJC_GET(AVAudioEngine *,engineInfoPtr->enginePtr);
 
-#if !__has_feature(objc_arc)
-    enginePtr=engineInfoPtr->enginePtr;
-    mixerNodePtr=engineInfoPtr->mixerNodePtr;
-	primaryPlayerNodePtr=engineInfoPtr->primaryPlayerNodePtr;
-#else
-	enginePtr=(__bridge AVAudioEngine *)engineInfoPtr->enginePtr;
-	mixerNodePtr=(__bridge AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
-	primaryPlayerNodePtr=(__bridge AVAudioPlayerNode *)engineInfoPtr->primaryPlayerNodePtr;
-#endif
+	[[NSNotificationCenter defaultCenter] removeObserver:YSOBJC_GET(id,engineInfoPtr->configurationObserverPtr)];
+	[enginePtr stop];
+	[enginePtr detachNode:YSOBJC_GET(AVAudioPlayerNode *,engineInfoPtr->primaryPlayerNodePtr)];
 
-	[enginePtr detachNode:primaryPlayerNodePtr];
-
-#if !__has_feature(objc_arc)
-	[engineInfoPtr->enginePtr release];
-	[engineInfoPtr->primaryPlayerNodePtr release];
-	[engineInfoPtr->primaryAudioFormatPtr release];
-#else
-	CFBridgingRelease(engineInfoPtr->enginePtr);
-	CFBridgingRelease(engineInfoPtr->primaryPlayerNodePtr);
-	CFBridgingRelease(engineInfoPtr->primaryAudioFormatPtr);
-#endif
+	YSOBJC_RELEASE(engineInfoPtr->configurationObserverPtr);
+	YSOBJC_RELEASE(engineInfoPtr->configurationChangeCounterPtr);
+	YSOBJC_RELEASE(engineInfoPtr->primaryAudioFormatPtr);
+	YSOBJC_RELEASE(engineInfoPtr->primaryPlayerNodePtr);
+	YSOBJC_RELEASE(engineInfoPtr->mixerNodePtr);
+	YSOBJC_RELEASE(engineInfoPtr->enginePtr);
 
 	free(engineInfoPtr);
 }
 
 struct YsAVSound
 {
-	int bufferCount;
+	void *bufferCounterPtr; // YsAVCounter
 	uint64_t samplingRate;
 
 #if !__has_feature(objc_arc)
@@ -141,31 +180,13 @@ struct YsAVSound *YsSimpleSound_OSX_CreateSound(struct YsAVAudioEngine *engineIn
     AVAudioPCMBuffer *PCMBufferPtr=[[AVAudioPCMBuffer alloc] initWithPCMFormat:audioFormatPtr frameCapacity:numSamplesOut];
     [PCMBufferPtr setFrameLength:numSamplesOut];
 
-    int stride=[PCMBufferPtr stride];
-    for(int ch=0; ch<[audioFormatPtr channelCount]; ++ch)
-    {
-		const unsigned char *channelSrcPtr=wavByteData+2*ch*(numChannels-1);
-
-		int64_t balance=0;
-		for(int i=0; i<[PCMBufferPtr frameLength]; ++i)
-		{
-			int data=(channelSrcPtr[1]<<8)|channelSrcPtr[0];
-			data=(data&0x7FFF)-(data&0x8000);
-			[PCMBufferPtr floatChannelData][ch][i*stride]=(float)data/32768.0f;;
-			balance-=samplingRate;
-			while(balance<0)
-			{
-				balance+=PLAYBACK_RATE;
-				channelSrcPtr+=2*numChannels;
-			}
-		}
-    }
+	YsFillPCMBuffer(PCMBufferPtr,wavByteData,samplingRate,numChannels);
 
     AVAudioPlayerNode *playerNodePtr=[[AVAudioPlayerNode alloc] init];
 
 #if !__has_feature(objc_arc)
-    AVAudioEngine *enginePtr=engineInfoPtr->enginePtr;
-    AVAudioMixerNode *mixerNodePtr=engineInfoPtr->mixerNodePtr;
+    AVAudioEngine *enginePtr=(AVAudioEngine *)engineInfoPtr->enginePtr;
+    AVAudioMixerNode *mixerNodePtr=(AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
 #else
 	AVAudioEngine *enginePtr=(__bridge AVAudioEngine *)engineInfoPtr->enginePtr;
 	AVAudioMixerNode *mixerNodePtr=(__bridge AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
@@ -180,11 +201,11 @@ struct YsAVSound *YsSimpleSound_OSX_CreateSound(struct YsAVAudioEngine *engineIn
 	snd->playerNodePtr=nil;
 	snd->PCMBufferPtr=nil;
 	snd->audioFormatPtr=nil;
-	snd->bufferCount=0;
+	snd->bufferCounterPtr=YSOBJC_TRANSFER([[YsAVCounter alloc] init]);
 	snd->samplingRate=samplingRate;
 
 #if !__has_feature(objc_arc)
-	snd->enginePtr=enginePtr;
+	snd->enginePtr=[enginePtr retain];
 	snd->playerNodePtr=playerNodePtr;
 	snd->PCMBufferPtr=PCMBufferPtr;
 	snd->audioFormatPtr=audioFormatPtr;
@@ -214,11 +235,14 @@ void YsSimpleSound_OSX_DeleteSound(struct YsAVSound *ptr)
 	[ptr->playerNodePtr release];
 	[ptr->PCMBufferPtr release];
 	[ptr->audioFormatPtr release];
+	[ptr->enginePtr release];
 #else
 	CFBridgingRelease(ptr->playerNodePtr);
 	CFBridgingRelease(ptr->PCMBufferPtr);
 	CFBridgingRelease(ptr->audioFormatPtr);
+	CFBridgingRelease(ptr->enginePtr);
 #endif
+	YSOBJC_RELEASE(ptr->bufferCounterPtr);
 	free(ptr);
 }
 
@@ -235,8 +259,8 @@ void YsSimpleSound_OSX_PlayOneShot(struct YsAVAudioEngine *engineInfoPtr,struct 
 	if(nil!=ptr)
 	{
 #if !__has_feature(objc_arc)
-	    AVAudioEngine *enginePtr=engineInfoPtr->enginePtr;
-	    AVAudioMixerNode *mixerNodePtr=engineInfoPtr->mixerNodePtr;
+	    AVAudioEngine *enginePtr=(AVAudioEngine *)engineInfoPtr->enginePtr;
+	    AVAudioMixerNode *mixerNodePtr=(AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
 		AVAudioPlayerNode *playerNodePtr=ptr->playerNodePtr;
 		AVAudioPCMBuffer *PCMBufferPtr=ptr->PCMBufferPtr;
 #else
@@ -245,22 +269,17 @@ void YsSimpleSound_OSX_PlayOneShot(struct YsAVAudioEngine *engineInfoPtr,struct 
 		AVAudioPlayerNode *playerNodePtr=(__bridge AVAudioPlayerNode *)ptr->playerNodePtr;
 		AVAudioPCMBuffer *PCMBufferPtr=(__bridge AVAudioPCMBuffer *)ptr->PCMBufferPtr;
 #endif
-		if(0<[PCMBufferPtr frameLength])
+		if(0<[PCMBufferPtr frameLength] && YES==[enginePtr isRunning]) // play throws an exception if the engine is not running.
 		{
 			[playerNodePtr play];
 			/* The following line won't give an error, but not useful.
 			[playerNodePtr scheduleBuffer:PCMBufferPtr completionHandler:YsAVPlayerCompletion()]; 
 			*/
 
-			++ptr->bufferCount;
-
-			__block struct YsAVSound *soundCopy=ptr;
+			YsAVCounter *bufferCounterPtr=YSOBJC_GET(YsAVCounter *,ptr->bufferCounterPtr);
+			atomic_fetch_add(&bufferCounterPtr->value,1);
 			[playerNodePtr scheduleBuffer:PCMBufferPtr completionHandler:^{
-				// How can I write a captured variable correctly?
-				if(0<soundCopy->bufferCount)  // Apparently stop method also invokes this completionHandler.
-				{
-					--soundCopy->bufferCount;
-				}
+				atomic_fetch_sub(&bufferCounterPtr->value,1);
 			}];
 		}
 	}
@@ -271,8 +290,8 @@ void YsSimpleSound_OSX_PlayBackground(struct YsAVAudioEngine *engineInfoPtr,stru
 	if(nil!=ptr)
 	{
 #if !__has_feature(objc_arc)
-	    AVAudioEngine *enginePtr=engineInfoPtr->enginePtr;
-	    AVAudioMixerNode *mixerNodePtr=engineInfoPtr->mixerNodePtr;
+	    AVAudioEngine *enginePtr=(AVAudioEngine *)engineInfoPtr->enginePtr;
+	    AVAudioMixerNode *mixerNodePtr=(AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
 		AVAudioPlayerNode *playerNodePtr=ptr->playerNodePtr;
 		AVAudioPCMBuffer *PCMBufferPtr=ptr->PCMBufferPtr;
 #else
@@ -282,10 +301,10 @@ void YsSimpleSound_OSX_PlayBackground(struct YsAVAudioEngine *engineInfoPtr,stru
 		AVAudioPCMBuffer *PCMBufferPtr=(__bridge AVAudioPCMBuffer *)ptr->PCMBufferPtr;
 #endif
 
-		if(0<[PCMBufferPtr frameLength])
+		if(0<[PCMBufferPtr frameLength] && YES==[enginePtr isRunning]) // play throws an exception if the engine is not running.
 		{
 			[playerNodePtr play];
-			++ptr->bufferCount;
+			atomic_fetch_add(&YSOBJC_GET(YsAVCounter *,ptr->bufferCounterPtr)->value,1);
 			[playerNodePtr scheduleBuffer:PCMBufferPtr atTime:nil options:AVAudioPlayerNodeBufferLoops completionHandler:^{
 				/* How can I write a captured variable correctly? ->
 
@@ -312,8 +331,8 @@ void YsSimpleSound_OSX_Stop(struct YsAVAudioEngine *engineInfoPtr,struct YsAVSou
 	if(nil!=ptr)
 	{
 #if !__has_feature(objc_arc)
-	    AVAudioEngine *enginePtr=engineInfoPtr->enginePtr;
-	    AVAudioMixerNode *mixerNodePtr=engineInfoPtr->mixerNodePtr;
+	    AVAudioEngine *enginePtr=(AVAudioEngine *)engineInfoPtr->enginePtr;
+	    AVAudioMixerNode *mixerNodePtr=(AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
 		__block AVAudioPlayerNode *playerNodePtr=ptr->playerNodePtr;
 		AVAudioPCMBuffer *PCMBufferPtr=ptr->PCMBufferPtr;
 #else
@@ -324,7 +343,9 @@ void YsSimpleSound_OSX_Stop(struct YsAVAudioEngine *engineInfoPtr,struct YsAVSou
 #endif
 
 		[playerNodePtr stop];
-		ptr->bufferCount=0;
+		// Apparently stop method also invokes the completionHandler.
+		YSOBJC_RELEASE(ptr->bufferCounterPtr);
+		ptr->bufferCounterPtr=YSOBJC_TRANSFER([[YsAVCounter alloc] init]);
 	}
 }
 
@@ -346,7 +367,7 @@ bool YsSimpleSound_OSX_IsPlaying(struct YsAVAudioEngine *engineInfoPtr,struct Ys
 		AVAudioPlayerNode *playerNodePtr=(__bridge AVAudioPlayerNode *)ptr->playerNodePtr;
 #endif
 		// if(YES==[playerNodePtr isPlaying])  <- It didn't help.
-		if(0<ptr->bufferCount)
+		if(0<atomic_load(&YSOBJC_GET(YsAVCounter *,ptr->bufferCounterPtr)->value))
 		{
 			return true;
 		}
@@ -359,8 +380,8 @@ double YsSimpleSound_OSX_GetCurrentPosition(struct YsAVAudioEngine *engineInfoPt
 	if(nil!=ptr)
 	{
 #if !__has_feature(objc_arc)
-	    AVAudioEngine *enginePtr=engineInfoPtr->enginePtr;
-	    AVAudioMixerNode *mixerNodePtr=engineInfoPtr->mixerNodePtr;
+	    AVAudioEngine *enginePtr=(AVAudioEngine *)engineInfoPtr->enginePtr;
+	    AVAudioMixerNode *mixerNodePtr=(AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
 		__block AVAudioPlayerNode *playerNodePtr=ptr->playerNodePtr;
 		AVAudioPCMBuffer *PCMBufferPtr=ptr->PCMBufferPtr;
 #else
@@ -382,20 +403,13 @@ double YsSimpleSound_OSX_GetCurrentPosition(struct YsAVAudioEngine *engineInfoPt
 
 struct YsAVAudioStreamPlayer
 {
-	int playingBuffer; // 0 or 1.  1-playingBuffer is stand-by.
-	atomic_int numBuffersFilled; // Incremented in the VM thread, decremented in the audio completion handler.
+	int nextBufferIndex;
+	int isStreaming;
+	void *numBuffersFilledPtr; // YsAVCounter.  Incremented in the VM thread, decremented in the audio completion handler.
 
-#if !__has_feature(objc_arc)
-    AVAudioEngine *enginePtr;
-
-    AVAudioPlayerNode *playerNodePtr;
-    AVAudioPCMBuffer *PCMBufferPtr[2];
-#else
 	void *enginePtr;
-
 	void *playerNodePtr;
-	void *PCMBufferPtr[2];
-#endif
+	void *PCMBufferPtr[STREAM_BUFFER_COUNT];
 };
 
 extern struct YsAVAudioStreamPlayer *YsSimpleSound_OSX_CreateStreamPlayer(struct YsAVAudioEngine *engineInfoPtr);
@@ -407,187 +421,131 @@ extern int YsSimpleSound_OSX_StreamPlayerReadyToAcceptNextSegment(struct YsAVAud
 extern int YsSimpleSound_OSX_AddNextStreamingSegment(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer,long long int sizeInBytes,const unsigned char wavByteData[],unsigned int samplingRate,unsigned int numChannels);
 
 
+/*! Stop the player and discard scheduled buffers.
+*/
+static void YsResetStreamPlayer(struct YsAVAudioStreamPlayer *streamPlayer)
+{
+	// Apparently stop method also invokes the completionHandler, which may come late.  Let it decrement the old counter.
+	YSOBJC_RELEASE(streamPlayer->numBuffersFilledPtr);
+	streamPlayer->numBuffersFilledPtr=YSOBJC_TRANSFER([[YsAVCounter alloc] init]);
+	[YSOBJC_GET(AVAudioPlayerNode *,streamPlayer->playerNodePtr) stop];
+}
+
 struct YsAVAudioStreamPlayer *YsSimpleSound_OSX_CreateStreamPlayer(struct YsAVAudioEngine *engineInfoPtr)
 {
-    AVAudioEngine *enginePtr=nil;
-    AVAudioMixerNode *mixerNodePtr=nil;
-    AVAudioFormat *audioFormatPtr=nil;
+	AVAudioEngine *enginePtr=YSOBJC_GET(AVAudioEngine *,engineInfoPtr->enginePtr);
+	AVAudioPlayerNode *playerNodePtr=[[AVAudioPlayerNode alloc] init];
+	[enginePtr attachNode:playerNodePtr];
+	[enginePtr connect:playerNodePtr
+					to:YSOBJC_GET(AVAudioMixerNode *,engineInfoPtr->mixerNodePtr)
+				format:YSOBJC_GET(AVAudioFormat *,engineInfoPtr->primaryAudioFormatPtr)];
 
-#if !__has_feature(objc_arc)
-    enginePtr=engineInfoPtr->enginePtr;
-    mixerNodePtr=engineInfoPtr->mixerNodePtr;
-	audioFormatPtr=engineInfoPtr->primaryAudioFormatPtr;
-#else
-	enginePtr=(__bridge AVAudioEngine *)engineInfoPtr->enginePtr;
-	mixerNodePtr=(__bridge AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
-	audioFormatPtr=(__bridge AVAudioFormat *)engineInfoPtr->primaryAudioFormatPtr;
-#endif
-
-    AVAudioPlayerNode *playerNodePtr=[[AVAudioPlayerNode alloc] init];
-    [enginePtr attachNode:playerNodePtr];
-    [enginePtr connect:playerNodePtr to:mixerNodePtr format:audioFormatPtr];
-
-	struct YsAVAudioStreamPlayer *streamPlayer=(struct YsAVAudioStreamPlayer *)malloc(sizeof(struct YsAVAudioStreamPlayer));
-
-	streamPlayer->playingBuffer=0;
-	atomic_init(&streamPlayer->numBuffersFilled,0);
-	streamPlayer->PCMBufferPtr[0]=nil;
-	streamPlayer->PCMBufferPtr[1]=nil;
-
-#if !__has_feature(objc_arc)
-	streamPlayer->enginePtr=enginePtr;
-	streamPlayer->playerNodePtr=playerNodePtr;
-#else
-	streamPlayer->enginePtr=(void*)CFBridgingRetain(enginePtr);
-	streamPlayer->playerNodePtr=(void*)CFBridgingRetain(playerNodePtr);
-#endif
-
+	struct YsAVAudioStreamPlayer *streamPlayer=(struct YsAVAudioStreamPlayer *)calloc(1,sizeof(struct YsAVAudioStreamPlayer));
+	streamPlayer->numBuffersFilledPtr=YSOBJC_TRANSFER([[YsAVCounter alloc] init]);
+	streamPlayer->enginePtr=YSOBJC_RETAIN(enginePtr); // May be deleted after YsAVAudioEngine.
+	streamPlayer->playerNodePtr=YSOBJC_TRANSFER(playerNodePtr);
 	return streamPlayer;
 }
+
 void YsSimpleSound_OSX_DeleteStreamPlayer(struct YsAVAudioStreamPlayer *streamPlayer)
 {
-#if !__has_feature(objc_arc)
-	[streamPlayer->playerNodePtr release];
-	for(int i=0; i<2; ++i)
+	AVAudioPlayerNode *playerNodePtr=YSOBJC_GET(AVAudioPlayerNode *,streamPlayer->playerNodePtr);
+	[playerNodePtr stop];
+	[YSOBJC_GET(AVAudioEngine *,streamPlayer->enginePtr) detachNode:playerNodePtr];
+
+	for(int i=0; i<STREAM_BUFFER_COUNT; ++i)
 	{
-		if(nil!=streamPlayer->PCMBufferPtr[i])
+		if(NULL!=streamPlayer->PCMBufferPtr[i])
 		{
-			[streamPlayer->PCMBufferPtr[i] release];
+			YSOBJC_RELEASE(streamPlayer->PCMBufferPtr[i]);
 		}
 	}
-#else
-	CFBridgingRelease(streamPlayer->playerNodePtr);
-	for(int i=0; i<2; ++i)
-	{
-		if(nil!=streamPlayer->PCMBufferPtr[i])
-		{
-			CFBridgingRelease(streamPlayer->PCMBufferPtr[i]);
-		}
-	}
-#endif
+	YSOBJC_RELEASE(streamPlayer->numBuffersFilledPtr);
+	YSOBJC_RELEASE(streamPlayer->playerNodePtr);
+	YSOBJC_RELEASE(streamPlayer->enginePtr);
+	free(streamPlayer);
 }
 
 int YsSimpleSound_OSX_StartStreaming(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer)
 {
-	if(nil!=streamPlayer)
+	if(NULL!=streamPlayer)
 	{
-#if !__has_feature(objc_arc)
-	    AVAudioEngine *enginePtr=engineInfoPtr->enginePtr;
-	    AVAudioMixerNode *mixerNodePtr=engineInfoPtr->mixerNodePtr;
-		AVAudioFormat *audioFormat=engineInfoPtr->primaryAudioFormatPtr;
-		AVAudioPlayerNode *playerNodePtr=streamPlayer->playerNodePtr;
-#else
-		AVAudioEngine *enginePtr=(__bridge AVAudioEngine *)engineInfoPtr->enginePtr;
-		AVAudioMixerNode *mixerNodePtr=(__bridge AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
-		AVAudioFormat *audioFormat=(__bridge AVAudioFormat *)engineInfoPtr->primaryAudioFormatPtr;
-		AVAudioPlayerNode *playerNodePtr=(__bridge AVAudioPlayerNode *)streamPlayer->playerNodePtr;
-#endif
-		[playerNodePtr play];
+		streamPlayer->isStreaming=1;
+		// play throws an exception if the engine is not running.  It will start when an output device becomes available.
+		if(YES==[YSOBJC_GET(AVAudioEngine *,engineInfoPtr->enginePtr) isRunning])
+		{
+			[YSOBJC_GET(AVAudioPlayerNode *,streamPlayer->playerNodePtr) play];
+		}
 		return 1;
 	}
 	return 0;
 }
+
 void YsSimpleSound_OSX_StopStreaming(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer)
 {
-	if(nil!=streamPlayer)
+	if(NULL!=streamPlayer)
 	{
-#if !__has_feature(objc_arc)
-	    AVAudioEngine *enginePtr=engineInfoPtr->enginePtr;
-	    AVAudioMixerNode *mixerNodePtr=engineInfoPtr->mixerNodePtr;
-		AVAudioFormat *audioFormat=engineInfoPtr->primaryAudioFormatPtr;
-		AVAudioPlayerNode *playerNodePtr=streamPlayer->playerNodePtr;
-#else
-		AVAudioEngine *enginePtr=(__bridge AVAudioEngine *)engineInfoPtr->enginePtr;
-		AVAudioMixerNode *mixerNodePtr=(__bridge AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
-		AVAudioFormat *audioFormat=(__bridge AVAudioFormat *)engineInfoPtr->primaryAudioFormatPtr;
-		AVAudioPlayerNode *playerNodePtr=(__bridge AVAudioPlayerNode *)streamPlayer->playerNodePtr;
-#endif
-		[playerNodePtr stop];
-		streamPlayer->numBuffersFilled=0;
+		streamPlayer->isStreaming=0;
+		YsResetStreamPlayer(streamPlayer);
 	}
 }
+
 int YsSimpleSound_OSX_StreamPlayerReadyToAcceptNextSegment(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer)
 {
-	if(streamPlayer->numBuffersFilled<2)
+	AVAudioEngine *enginePtr=YSOBJC_GET(AVAudioEngine *,engineInfoPtr->enginePtr);
+	if(0!=atomic_exchange(&YSOBJC_GET(YsAVCounter *,engineInfoPtr->configurationChangeCounterPtr)->value,0))
+	{
+		YsResetStreamPlayer(streamPlayer);
+		if(YES!=[enginePtr isRunning])
+		{
+			YsStartEngine(enginePtr);
+		}
+		if(0!=streamPlayer->isStreaming)
+		{
+			YsSimpleSound_OSX_StartStreaming(engineInfoPtr,streamPlayer);
+		}
+	}
+
+	// The VM makes the next wave as soon as it is accepted.  If the engine is not running, nothing should be accepted or the VM runs ahead.
+	if(atomic_load(&YSOBJC_GET(YsAVCounter *,streamPlayer->numBuffersFilledPtr)->value)<STREAM_BUFFER_COUNT && YES==[enginePtr isRunning])
 	{
 		return 1;
 	}
 	return 0;
 }
+
 int YsSimpleSound_OSX_AddNextStreamingSegment(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer,long long int sizeInBytes,const unsigned char wavByteData[],unsigned int samplingRate,unsigned int numChannels)
 {
-	if(nil!=streamPlayer && streamPlayer->numBuffersFilled<2)
+	if(NULL==streamPlayer || 0==samplingRate || 0==numChannels)
 	{
-#if !__has_feature(objc_arc)
-	    AVAudioEngine *enginePtr=engineInfoPtr->enginePtr;
-	    AVAudioMixerNode *mixerNodePtr=engineInfoPtr->mixerNodePtr;
-		AVAudioFormat *audioFormat=engineInfoPtr->primaryAudioFormatPtr;
-		AVAudioPlayerNode *playerNodePtr=streamPlayer->playerNodePtr;
-
-		[streamPlayer->PCMBufferPtr[1-streamPlayer->playingBuffer] release];
-		streamPlayer->PCMBufferPtr[1-streamPlayer->playingBuffer]=nil;
-#else
-		AVAudioEngine *enginePtr=(__bridge AVAudioEngine *)engineInfoPtr->enginePtr;
-		AVAudioMixerNode *mixerNodePtr=(__bridge AVAudioMixerNode *)engineInfoPtr->mixerNodePtr;
-		AVAudioFormat *audioFormat=(__bridge AVAudioFormat *)engineInfoPtr->primaryAudioFormatPtr;
-		AVAudioPlayerNode *playerNodePtr=(__bridge AVAudioPlayerNode *)streamPlayer->playerNodePtr;
-
-		CFBridgingRelease(streamPlayer->PCMBufferPtr[1-streamPlayer->playingBuffer]);
-		streamPlayer->PCMBufferPtr[1-streamPlayer->playingBuffer]=nil;
-#endif
-
-		// Hate to have duplicate code here.  But I'm not sure how ARC works if I make it a function.
-		// That's a failed concept.  Objective-C should be killed.  But, Swift is evil as well.
-		int64_t numSamplesIn=(sizeInBytes/2)/numChannels;
-		int64_t numSamplesOut=numSamplesIn;
-		numSamplesOut*=PLAYBACK_RATE;
-		numSamplesOut/=samplingRate;
-
-		if(0==numSamplesOut)
-		{
-			return 0;
-		}
-
-		AVAudioPCMBuffer *PCMBufferPtr=[[AVAudioPCMBuffer alloc] initWithPCMFormat:audioFormat frameCapacity:numSamplesOut];
-		[PCMBufferPtr setFrameLength:numSamplesOut];
-
-		int stride=[PCMBufferPtr stride];
-		for(int ch=0; ch<[audioFormat channelCount]; ++ch)
-		{
-			const unsigned char *channelSrcPtr=wavByteData+2*ch*(numChannels-1);
-
-			int64_t balance=0;
-			for(int i=0; i<[PCMBufferPtr frameLength]; ++i)
-			{
-				int data=(channelSrcPtr[1]<<8)|channelSrcPtr[0];
-				data=(data&0x7FFF)-(data&0x8000);
-				[PCMBufferPtr floatChannelData][ch][i*stride]=(float)data/32768.0f;;
-				balance-=samplingRate;
-				while(balance<0)
-				{
-					balance+=PLAYBACK_RATE;
-					channelSrcPtr+=2*numChannels;
-				}
-			}
-		}
-
-#if !__has_feature(objc_arc)
-		streamPlayer->PCMBufferPtr[1-streamPlayer->playingBuffer]=PCMBufferPtr;
-#else
-		streamPlayer->PCMBufferPtr[1-streamPlayer->playingBuffer]=(void*)CFBridgingRetain(PCMBufferPtr);
-#endif
-		streamPlayer->playingBuffer=1-streamPlayer->playingBuffer;
-
-		++streamPlayer->numBuffersFilled;
-
-		__block struct YsAVAudioStreamPlayer *streamCopy=streamPlayer;
-	    [playerNodePtr scheduleBuffer:PCMBufferPtr completionHandler:^{
-			// How can I write a captured variable correctly?
-			int filled=atomic_load(&streamCopy->numBuffersFilled);
-			while(0<filled && !atomic_compare_exchange_weak(&streamCopy->numBuffersFilled,&filled,filled-1))  // Apparently stop method also invokes this completionHandler.
-			{
-			}
-		}];
+		return 0;
 	}
-	return 0;
+
+	YsAVCounter *numBuffersFilledPtr=YSOBJC_GET(YsAVCounter *,streamPlayer->numBuffersFilledPtr);
+	const int64_t numSamplesOut=(sizeInBytes/2)/numChannels*PLAYBACK_RATE/samplingRate;
+	if(STREAM_BUFFER_COUNT<=atomic_load(&numBuffersFilledPtr->value) || 0==numSamplesOut)
+	{
+		return 0;
+	}
+
+	void **slotPtr=&streamPlayer->PCMBufferPtr[streamPlayer->nextBufferIndex];
+	if(NULL==*slotPtr || [YSOBJC_GET(AVAudioPCMBuffer *,*slotPtr) frameCapacity]<numSamplesOut)
+	{
+		if(NULL!=*slotPtr)
+		{
+			YSOBJC_RELEASE(*slotPtr);
+		}
+		*slotPtr=YSOBJC_TRANSFER([[AVAudioPCMBuffer alloc] initWithPCMFormat:YSOBJC_GET(AVAudioFormat *,engineInfoPtr->primaryAudioFormatPtr) frameCapacity:(AVAudioFrameCount)numSamplesOut]);
+	}
+	streamPlayer->nextBufferIndex=(streamPlayer->nextBufferIndex+1)%STREAM_BUFFER_COUNT;
+
+	AVAudioPCMBuffer *PCMBufferPtr=YSOBJC_GET(AVAudioPCMBuffer *,*slotPtr);
+	[PCMBufferPtr setFrameLength:(AVAudioFrameCount)numSamplesOut];
+	YsFillPCMBuffer(PCMBufferPtr,wavByteData,samplingRate,numChannels);
+
+	atomic_fetch_add(&numBuffersFilledPtr->value,1);
+	[YSOBJC_GET(AVAudioPlayerNode *,streamPlayer->playerNodePtr) scheduleBuffer:PCMBufferPtr completionCallbackType:AVAudioPlayerNodeCompletionDataConsumed completionHandler:^(AVAudioPlayerNodeCompletionCallbackType callbackType){
+		atomic_fetch_sub(&numBuffersFilledPtr->value,1);
+	}];
+	return 1;
 }

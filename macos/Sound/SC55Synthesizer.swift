@@ -1,6 +1,45 @@
 import AVFoundation
 import Combine
 
+/// 음원에 보낼 차례를 기다리는 MIDI 바이트.
+///
+/// 앞에서 꺼낼 때마다 나머지를 옮기지 않도록 읽은 위치만 기억하고, 절반 이상 읽었을 때 한 번에 정리한다.
+struct MIDIByteQueue {
+    private var bytes: [UInt8] = []
+    private var readOffset = 0
+
+    /// 아직 꺼내지 않은 바이트 수.
+    var count: Int { bytes.count - readOffset }
+
+    mutating func append(_ message: Data) {
+        bytes += message
+    }
+
+    mutating func removeAll() {
+        bytes.removeAll()
+        readOffset = 0
+    }
+
+    /// 앞에서부터 순서대로 꺼낸다.
+    ///
+    /// - Parameters:
+    ///   - chunkSize: 한 번에 넘길 최대 크기.
+    ///   - send: 받지 못하면 `false` 를 돌려준다. 그 바이트는 큐에 남고, 꺼내기를 멈춘다.
+    mutating func consume(chunkSize: Int, send: ([UInt8]) -> Bool) {
+        while count > 0 {
+            let chunk = Array(bytes[readOffset...].prefix(chunkSize))
+            guard send(chunk) else {
+                break
+            }
+            readOffset += chunk.count
+        }
+        if readOffset * 2 >= bytes.count {
+            bytes.removeFirst(readOffset)
+            readOffset = 0
+        }
+    }
+}
+
 /// 게스트의 MIDI 메시지를 Nuked SC-55 로 연주한다.
 ///
 /// ROM 폴더와 음량은 프로필이 아니라 `UserDefaults` 에 저장하므로 모든 프로필에 함께 적용된다.
@@ -9,6 +48,8 @@ final class SC55Synthesizer: ObservableObject {
     private static let folderDefaultsKey = "SC55ROMFolder"
     private static let volumeDefaultsKey = "SC55Volume"
     private static let framesPerBuffer = 512
+    /// 미리 만들어 두는 버퍼 수. 64kHz 에서 48ms 분량이다.
+    private static let bufferCount = 6
     /// 음원이 받지 못하고 밀린 메시지의 최대 크기.
     private static let maximumPendingBytes = 1 << 20
 
@@ -64,7 +105,7 @@ final class SC55Synthesizer: ObservableObject {
     private var buffers: [AVAudioPCMBuffer] = []
     private var configurationObserver: NSObjectProtocol?
     private var roms: Result<[[UInt8]], Error>?
-    private var pendingBytes: [UInt8] = []
+    private var pendingBytes = MIDIByteQueue()
     private var isRunning = false
     /// 실패한 뒤 메시지가 올 때마다 다시 시작하지 않게 한다.
     private var hasFailed = false
@@ -181,7 +222,7 @@ final class SC55Synthesizer: ObservableObject {
                 fail(String(localized: "The SC-55 could not keep up with the MIDI messages."))
                 return
             }
-            pendingBytes += message
+            pendingBytes.append(message)
         }
     }
 
@@ -272,8 +313,7 @@ final class SC55Synthesizer: ObservableObject {
         engine.attach(player)
         try engine.connectNode(player, to: engine.mainMixerNode, format: format)
         player.volume = gain
-        // 버퍼 세 개로 24ms 를 미리 만들어 둔다.
-        buffers = (0..<3).map { _ in AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(Self.framesPerBuffer))! }
+        buffers = (0..<Self.bufferCount).map { _ in AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(Self.framesPerBuffer))! }
         // 출력 장치가 바뀌면 엔진이 멈추므로 다시 시작한다.
         configurationObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange,
                                                                        object: engine, queue: nil) { [weak self] _ in
@@ -315,13 +355,7 @@ final class SC55Synthesizer: ObservableObject {
             return
         }
         // 음원의 수신 버퍼가 가득 차면 나머지는 다음 버퍼에서 보낸다.
-        while !pendingBytes.isEmpty {
-            let chunk = Array(pendingBytes.prefix(1024))
-            guard SC55_Send(chunk, chunk.count) else {
-                break
-            }
-            pendingBytes.removeFirst(chunk.count)
-        }
+        pendingBytes.consume(chunkSize: 1024) { SC55_Send($0, $0.count) }
         guard SC55_Render(channels[0], channels[1], Self.framesPerBuffer) else {
             fail(Self.stoppedMessage)
             return

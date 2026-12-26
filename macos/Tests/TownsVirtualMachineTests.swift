@@ -1,6 +1,11 @@
 import XCTest
 
 final class TownsVirtualMachineTests: XCTestCase {
+    override func setUp() {
+        // 마우스 캡처가 `NSApp` 을 쓴다.
+        _ = NSApplication.shared
+    }
+
     /// ROM 이 없으면 시작하지 않고 누락된 파일을 알려야 한다.
     func testStartWithoutROMReportsMissingFiles() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -132,6 +137,99 @@ final class TownsVirtualMachineTests: XCTestCase {
         XCTAssertTrue(log.contains("KEYCODE A0 1E"), log)
         XCTAssertEqual(log.components(separatedBy: "EVT LBUTTONDOWN").count - 1, 2, log)
         XCTAssertEqual(log.components(separatedBy: "EVT LBUTTONUP").count - 1, 2, log)
+    }
+
+    /// 이동량은 캡처 중에만, 프로필의 `DIFFMOUS` 설정과 관계없이 게임 포트까지 도달해야 한다.
+    func testMouseMotionReachesGamePortOnlyWhileCaptured() throws {
+        let romDirectory = try testROMDirectory()
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let machine = TownsVirtualMachine()
+        let stopped = expectation(description: "stopped")
+        machine.didStopHandler = { stopped.fulfill() }
+        let profile = makeTestProfile(in: directory, romDirectory: romDirectory)
+        XCTAssertFalse(profile.usesDifferentialMouse)
+        try machine.start(with: profile)
+        let view = DisplayView(virtualMachine: machine, shaders: ShaderManager())
+        view.frame = NSRect(x: 0, y: 0, width: 640, height: 480)
+        defer { view.setMouseCaptured(false) }
+
+        // 디스크 없이 부팅한 게스트는 마우스를 읽지 않으므로, 코어가 표준 출력에 남기는 포트의 상태를 파일로 받아 확인한다.
+        let outputURL = directory.appending(path: "stdout.txt")
+        fflush(stdout)
+        let originalOutput = dup(STDOUT_FILENO)
+        let outputFile = open(outputURL.path, O_WRONLY | O_CREAT | O_APPEND, 0o644)
+        dup2(outputFile, STDOUT_FILENO)
+        close(outputFile)
+        defer {
+            fflush(stdout)
+            dup2(originalOutput, STDOUT_FILENO)
+            close(originalOutput)
+        }
+        var readMotionCount = 0
+
+        /// 0.5초 동안 마우스를 오른쪽 아래로 움직이면서 게임 포트에 도착한 가장 큰 이동량을 구한다.
+        func portMotion(moving: Bool = true) throws -> CGPoint {
+            for _ in 0..<30 {
+                if moving {
+                    let event = try XCTUnwrap(CGEvent(mouseEventSource: nil, mouseType: .mouseMoved,
+                                                      mouseCursorPosition: .zero, mouseButton: .left))
+                    event.setIntegerValueField(.mouseEventDeltaX, value: 6)
+                    event.setIntegerValueField(.mouseEventDeltaY, value: 3)
+                    event.timestamp = CGEventTimestamp(ProcessInfo.processInfo.systemUptime * 1_000_000_000)
+                    view.mouseMoved(with: try XCTUnwrap(NSEvent(cgEvent: event)))
+                }
+                machine.processInterval()
+                // VM 이 실시간보다 빠르면 읽지 않은 이동량이 다음 이벤트 전에 버려지므로 여러 번 확인한다.
+                for _ in 0..<8 {
+                    machine.sendCommand("DUMP MOUSE")
+                    RunLoop.main.run(until: .now + 0.002)
+                }
+            }
+            fflush(stdout)
+            let output = try String(contentsOf: outputURL, encoding: .utf8)
+            let motions = output.matches(of: /Motion:(-?\d+),(-?\d+)/)
+            defer { readMotionCount = motions.count }
+            let newMotions = motions[readMotionCount...]
+            XCTAssertGreaterThan(newMotions.count, 100)
+            // 포트의 값은 화면과 부호가 반대이다.
+            return try CGPoint(x: XCTUnwrap(newMotions.map { -Double($0.1)! }.max { abs($0) < abs($1) }),
+                               y: XCTUnwrap(newMotions.map { -Double($0.2)! }.max { abs($0) < abs($1) }))
+        }
+        _ = try portMotion(moving: false)
+
+        XCTAssertEqual(try portMotion(), .zero)
+        // 뷰를 거치지 않아도 캡처 전에는 전달하지 않는다.
+        machine.moveMouse(byDeltaX: 10, deltaY: 10)
+        XCTAssertEqual(try portMotion(moving: false), .zero)
+
+        view.setMouseCaptured(true)
+        XCTAssertTrue(machine.isMouseCaptured)
+        var motion = try portMotion()
+        XCTAssertGreaterThanOrEqual(motion.x, 6)
+        XCTAssertGreaterThanOrEqual(motion.y, 3)
+        // 가운데 버튼은 코어의 `DIFFMOUSE` 를 뒤집지만 커서가 멈추면 안 된다.
+        machine.setMouseButton(.middle, pressed: true)
+        machine.setMouseButton(.middle, pressed: false)
+        _ = try portMotion(moving: false)
+        motion = try portMotion()
+        XCTAssertGreaterThan(motion.x, 0)
+
+        // 해제하기 직전의 이동량은 버린다.
+        _ = try portMotion(moving: false)
+        machine.moveMouse(byDeltaX: 50, deltaY: 50)
+        view.setMouseCaptured(false)
+        XCTAssertFalse(machine.isMouseCaptured)
+        XCTAssertEqual(try portMotion(), .zero)
+
+        machine.powerOff()
+        let timer = Timer.scheduledTimer(withTimeInterval: 1.0 / 60.0, repeats: true) { _ in
+            machine.processInterval()
+        }
+        wait(for: [stopped], timeout: 15)
+        timer.invalidate()
     }
 }
 

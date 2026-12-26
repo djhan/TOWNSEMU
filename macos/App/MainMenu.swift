@@ -9,7 +9,7 @@ extension AppDelegate {
     func makeMainMenu() -> NSMenu {
         let menus = [
             makeApplicationMenu(), makeFileMenu(), makeEditMenu(), makeSystemMenu(), makeCDMenu(),
-            makeFloppyMenu(drive: 0), makeFloppyMenu(drive: 1), makeDevicesMenu(), makeSoundMenu(),
+            makeFloppyMenu(drive: 0), makeFloppyMenu(drive: 1), makeHardDiskMenu(), makeDevicesMenu(), makeSoundMenu(),
             makeAutomationMenu(), makeViewMenu(), makeWindowMenu(), makeHelpMenu()
         ]
         return NSMenu(items: menus.map { .submenu($0.title, menu: $0) })
@@ -40,6 +40,15 @@ extension AppDelegate {
         return runningItem(title, isAvailable: isAvailable, isChecked: isChecked) { [unowned self] in
             commands.forEach(virtualMachine.sendCommand)
         }
+    }
+
+    /// 드라이브에 들어 있는 이미지의 이름을 보여 주는, 선택할 수 없는 항목.
+    ///
+    /// - Parameters:
+    ///   - emptyTitle: 드라이브가 비어 있을 때의 제목.
+    ///   - imageName: 이미지의 파일 이름. 비어 있으면 `nil` 을 돌려준다.
+    private func diskNameItem(_ emptyTitle: String, imageName: @escaping () -> String?) -> NSMenuItem {
+        return ActionMenuItem(emptyTitle, isAvailable: { false }, currentTitle: { imageName() ?? emptyTitle }, handler: {})
     }
 
     // MARK: - 메뉴
@@ -196,9 +205,11 @@ extension AppDelegate {
 
     private func makeCDMenu() -> NSMenu {
         return NSMenu(title: String(localized: "CD-ROM"), items: [
+            diskNameItem(String(localized: "No Disc")) { [unowned self] in virtualMachine.cdImageURL?.lastPathComponent },
+            .separator(),
             runningItem(String(localized: "Select CD Image…")) { [unowned self] in insertCD() },
             commandItem(String(localized: "Open and Close CD Drive"), "CDOPENCLOSE"),
-            commandItem(String(localized: "Eject"), "CDEJECT", isAvailable: { $0.cdInserted }),
+            runningItem(String(localized: "Eject"), isAvailable: { $0.cdInserted }) { [unowned self] in ejectCD() },
             .separator(),
             commandItem(String(localized: "Stop CD Audio"), "CDDASTOP")
         ])
@@ -208,16 +219,36 @@ extension AppDelegate {
         let bit = UInt8(1 << drive)
         let isInserted: (TownsMachineState) -> Bool = { $0.floppyInsertedMask & bit != 0 }
         return NSMenu(title: "FD\(drive)", items: [
+            diskNameItem(String(localized: "Empty")) { [unowned self] in
+                virtualMachine.floppyImageURL(atDrive: drive)?.lastPathComponent
+            },
+            .separator(),
             runningItem(String(localized: "Select Floppy Disk Image…")) { [unowned self] in insertFloppy(drive: drive) },
-            commandItem(String(localized: "Eject"), "FD\(drive)EJECT", isAvailable: isInserted),
+            runningItem(String(localized: "Eject"), isAvailable: isInserted) { [unowned self] in ejectFloppy(drive: drive) },
             .separator(),
             runningItem(String(localized: "Write Protect"),
                         isAvailable: isInserted,
                         isChecked: { $0.floppyWriteProtectedMask & bit != 0 }) { [unowned self] in
-                let isProtected = state.floppyWriteProtectedMask & bit != 0
-                virtualMachine.sendCommand("FD\(drive)\(isProtected ? "UP" : "WP")")
+                setFloppyProtected(state.floppyWriteProtectedMask & bit == 0, drive: drive)
             }
         ])
+    }
+
+    /// 실행 중에는 바꿀 수 없는 장치이므로, 드라이브가 아니라 설정에 지정한 이미지를 보여 준다.
+    private func makeHardDiskMenu() -> NSMenu {
+        return NSMenu(title: "HDD", items: settings.hardDiskPaths.indices.map { device in
+            .submenu(String(localized: "SCSI ID \(device)"), [
+                diskNameItem(String(localized: "Empty")) { [unowned self] in
+                    let path = settings.hardDiskPaths[device]
+                    return path.isEmpty ? nil : (path as NSString).lastPathComponent
+                },
+                .separator(),
+                ActionMenuItem(String(localized: "Select Hard Disk Image…")) { [unowned self] in selectHardDisk(device: device) },
+                ActionMenuItem(String(localized: "Eject"),
+                               isAvailable: { [unowned self] in !settings.hardDiskPaths[device].isEmpty },
+                               handler: { [unowned self] in setHardDiskPath("", device: device) })
+            ])
+        })
     }
 
     private func makeDevicesMenu() -> NSMenu {
