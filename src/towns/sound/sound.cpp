@@ -361,7 +361,8 @@ void TownsSound::ProcessSound(void)
 	    townsPtr->state.townsTime<lastFMPCMWaveGenTime+RINGBUFFER_CLEAR_TIME) && 
 	    nullptr!=outside_world)
 	{
-		if(true==nextFMPCMWave.empty())
+		// Make the wave only when it can be played immediately.  If it is made earlier, it waits for one wave length (20ms).
+		if(true==nextFMPCMWave.empty() && true!=outside_world->FMPCMChannelPlaying())
 		{
 			const unsigned int WAVE_OUT_SAMPLING_RATE=YM2612::WAVE_SAMPLING_RATE; // Align with YM2612.
 			const uint32_t numSamplesPerWave=FM_PCM_MILLISEC_PER_WAVE*WAVE_OUT_SAMPLING_RATE/1000;
