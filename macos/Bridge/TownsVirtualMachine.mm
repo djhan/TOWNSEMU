@@ -3,6 +3,7 @@
 #include <map>
 #include <memory>
 #include <thread>
+#include <pthread/qos.h>
 
 // 코어 헤더의 경고는 앱 코드 빌드에서 제외한다.
 #pragma clang diagnostic push
@@ -285,6 +286,8 @@ struct Session {
 		window->ClearVMClosedFlag();
 		townsThread.SetRunMode(TownsThread::RUNMODE_RUN);
 		vmThread = std::thread([this] {
+			// 기본 우선순위에서는 시스템이 바쁠 때 CPU 를 빼앗겨 소리가 끊긴다.
+			pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
 			auto *sound = outsideWorld.CreateSound();
 			townsThread.VMStart(towns.get(), &outsideWorld, &commandQueue);
 			mainLoop(sound);
