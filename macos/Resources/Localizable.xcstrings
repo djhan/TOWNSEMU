@@ -1217,6 +1217,22 @@
         }
       }
     },
+    "FDD %lld" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDD %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FDD %lld"
+          }
+        }
+      }
+    },
     "FM Volume" : {
       "localizations" : {
         "ko" : {
@@ -1661,6 +1677,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マップ座標の物理メモリアドレスを指定すると、クイックスクリーンショットのファイル名に座標が付きます。WORD:0x7082F4はそのアドレスからワード値を読み出します。"
+          }
+        }
+      }
+    },
+    "Install 1 MIDI Card" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI 카드 1개 설치"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDIカードを1枚取り付ける"
           }
         }
       }
@@ -2493,6 +2525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ディスクなし"
+          }
+        }
+      }
+    },
+    "No MIDI card is installed, so the SC-55 cannot be used." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI 카드가 설치되어 있지 않아 SC-55를 사용할 수 없습니다."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDIカードが取り付けられていないため、SC-55を使用できません。"
           }
         }
       }

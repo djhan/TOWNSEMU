@@ -57,6 +57,8 @@ struct PathField: View {
     var prompt = String(localized: "None")
     /// 디스크 이미지나 공유 폴더처럼 드라이브에서 꺼낼 수 있는 경로인지 여부.
     var isEjectable = false
+    /// 패널에서 이미 지정된 경로를 다시 골랐을 때 호출된다.
+    var onChooseSamePath: () -> Void = {}
 
     var body: some View {
         LabeledContent(title) {
@@ -101,7 +103,11 @@ struct PathField: View {
             panel.directoryURL = URL(filePath: path).deletingLastPathComponent()
         }
         if panel.runModal() == .OK, let url = panel.url {
-            path = url.path
+            if url.path == path {
+                onChooseSamePath()
+            } else {
+                path = url.path
+            }
         }
     }
 }
@@ -146,7 +152,7 @@ struct NumberPicker: View {
     }
 }
 
-/// 설정 항목 아래에 표시하는 오류.
+/// 설정 항목 아래에 표시하는 오류나 주의 사항.
 struct ErrorLabel: View {
     let message: String
 
@@ -162,12 +168,23 @@ struct ErrorLabel: View {
 /// 바로 적용되는 SC-55 음원 설정.
 struct SynthesizerSection: View {
     @ObservedObject var synthesizer: SC55Synthesizer
+    /// 현재 프로필의 MIDI 카드 수. 음원 설정과 달리 프로필마다 다르다.
+    @Binding var midiCardCount: Int
 
     var body: some View {
         Section {
-            PathField(title: "SC-55 ROM Folder", path: $synthesizer.romFolderPath, kind: .folder)
+            PathField(title: "SC-55 ROM Folder", path: $synthesizer.romFolderPath, kind: .folder,
+                      onChooseSamePath: synthesizer.confirmCurrentFolder)
             if let errorMessage = synthesizer.errorMessage {
                 ErrorLabel(message: errorMessage)
+            }
+            // MIDI 카드가 있으면 동작하지 않는 게임이 있으므로 자동으로 바꾸지 않고 알리기만 한다.
+            if synthesizer.hasValidROMs, midiCardCount == 0 {
+                HStack {
+                    ErrorLabel(message: String(localized: "No MIDI card is installed, so the SC-55 cannot be used."))
+                    Spacer()
+                    Button("Install 1 MIDI Card") { midiCardCount = 1 }
+                }
             }
             VolumeSlider(title: "SC-55 Volume", volume: $synthesizer.volume, maximum: 100, defaultVolume: 100)
         } footer: {

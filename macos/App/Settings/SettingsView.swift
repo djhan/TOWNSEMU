@@ -361,7 +361,7 @@ struct SettingsPaneContent: View {
         } footer: {
             Text("Some games do not work when a MIDI card is installed.")
         }
-        SynthesizerSection(synthesizer: synthesizer)
+        SynthesizerSection(synthesizer: synthesizer, midiCardCount: $model.midiCardCount)
     }
 
     @ViewBuilder private var application: some View {

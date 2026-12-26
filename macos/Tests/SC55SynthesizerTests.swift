@@ -80,6 +80,48 @@ final class SC55SynthesizerTests: XCTestCase {
         XCTAssertEqual(changeCount, 1)
     }
 
+    func testValidROMsAreReported() throws {
+        let synthesizer = SC55Synthesizer(userDefaults: userDefaults)
+        XCTAssertFalse(synthesizer.hasValidROMs)
+        synthesizer.romFolderPath = directory.path
+        waitUntil { synthesizer.errorMessage != nil }
+        XCTAssertFalse(synthesizer.hasValidROMs)
+
+        try writeSilentROMs()
+        synthesizer.romFolderPath = directory.path + "/"
+        waitUntil { synthesizer.hasValidROMs }
+        let restored = SC55Synthesizer(userDefaults: userDefaults)
+        waitUntil { restored.hasValidROMs }
+
+        // 읽는 동안 폴더를 비우면 늦게 도착한 결과를 버린다.
+        synthesizer.romFolderPath = directory.path
+        synthesizer.romFolderPath = ""
+        XCTAssertFalse(synthesizer.hasValidROMs)
+        RunLoop.main.run(until: .now + 0.3)
+        XCTAssertFalse(synthesizer.hasValidROMs)
+    }
+
+    /// 같은 폴더를 다시 고르면, 저장된 폴더를 읽은 뒤라도 ROM 이 올바를 때만 알려야 한다.
+    func testConfirmingCurrentFolderReportsOnlyValidROMs() throws {
+        var changeCount = 0
+        func confirm(_ synthesizer: SC55Synthesizer) {
+            synthesizer.folderChangeHandler = { changeCount += 1 }
+            synthesizer.confirmCurrentFolder()
+            RunLoop.main.run(until: .now + 0.3)
+        }
+        confirm(SC55Synthesizer(userDefaults: userDefaults))
+        userDefaults.set(directory.path, forKey: "SC55ROMFolder")
+        confirm(SC55Synthesizer(userDefaults: userDefaults))
+        XCTAssertEqual(changeCount, 0)
+
+        try writeSilentROMs()
+        let synthesizer = SC55Synthesizer(userDefaults: userDefaults)
+        waitUntil { synthesizer.hasValidROMs }
+        XCTAssertEqual(changeCount, 0)
+        confirm(synthesizer)
+        XCTAssertEqual(changeCount, 1)
+    }
+
     /// ROM 을 읽지 못한 채 시작하면 한 번만 알려야 한다.
     func testStartWithoutROMsReportsFailureOnce() {
         let synthesizer = SC55Synthesizer(userDefaults: userDefaults)

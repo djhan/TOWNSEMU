@@ -79,11 +79,13 @@ final class SC55Synthesizer: ObservableObject {
         }
     }
     @Published private(set) var errorMessage: String?
+    /// 지정한 폴더의 ROM 을 모두 올바르게 읽었는지 여부. 읽는 동안에는 `false` 이며, 메인 스레드에서만 바꾼다.
+    @Published private(set) var hasValidROMs = false
 
     /// 연주를 시작하지 못했거나 연주하다 멈추면 메인 스레드에서 호출된다.
     var failureHandler: ((String) -> Void)?
 
-    /// 새로 고른 폴더의 ROM 이 모두 올바르면 메인 스레드에서 호출된다. 저장된 폴더를 다시 읽을 때는 호출하지 않는다.
+    /// 사용자가 고른 폴더의 ROM 이 모두 올바르면 메인 스레드에서 호출된다. 저장된 폴더를 다시 읽을 때는 호출하지 않는다.
     var folderChangeHandler: (() -> Void)?
 
     /// 가상 머신이 일시정지하면 울리던 음도 함께 멈춘다.
@@ -161,6 +163,7 @@ final class SC55Synthesizer: ObservableObject {
     /// - Parameter isNewFolder: 저장된 폴더가 아니라 사용자가 새로 고른 폴더인지 여부.
     private func loadROMs(isNewFolder: Bool) {
         errorMessage = nil
+        hasValidROMs = false
         worker.async { [self, path = romFolderPath] in
             let result = path.isEmpty ? nil : Result { try Self.readROMs(in: URL(filePath: (path as NSString).expandingTildeInPath)) }
             let wasRunning = isRunning
@@ -183,7 +186,28 @@ final class SC55Synthesizer: ObservableObject {
                 }
                 if let message {
                     errorMessage = message
-                } else if isNewFolder {
+                    return
+                }
+                // 다시 시작하다 실패했으면 `fail` 이 이미 알렸으므로 `errorMessage` 를 지우지 않는다.
+                hasValidROMs = true
+                if isNewFolder {
+                    folderChangeHandler?()
+                }
+            }
+        }
+    }
+
+    /// 사용자가 이미 지정된 폴더를 다시 골랐을 때 호출한다. ROM 이 올바르면 새로 고른 것처럼 `folderChangeHandler` 를 부른다.
+    ///
+    /// 연주가 끊기지 않도록 ROM 을 다시 읽지는 않는다.
+    func confirmCurrentFolder() {
+        worker.async { [self, path = romFolderPath] in
+            guard case .success = roms else {
+                return
+            }
+            DispatchQueue.main.async { [self] in
+                // 확인하는 동안 다른 폴더를 골랐으면 그 폴더의 결과를 따른다.
+                if path == romFolderPath {
                     folderChangeHandler?()
                 }
             }

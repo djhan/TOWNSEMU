@@ -122,6 +122,35 @@ final class MainMenuTests: XCTestCase {
         }
     }
 
+    /// 프로필에도 있는 값은 메뉴에서 바꾸면 설정에도 반영되어야 한다.
+    func testRadioItemsUpdateSettings() throws {
+        try startMachine()
+        let settings = application.settings
+        for (title, megahertz) in [("33MHz", 33), ("16MHz", 16)] {
+            let frequency = try item("System", "CPU Frequency", title)
+            try choose(frequency)
+            XCTAssertEqual(settings.cpuFrequency, megahertz)
+            try waitUntil(title) { isChecked(frequency) }
+        }
+        let modes = try XCTUnwrap(item("System", "Keyboard Mode").submenu).items
+        for (mode, identifier) in zip(modes, ["DIRECT", "TRANS1", "TRANS2", "TRANS3"]) {
+            try choose(mode)
+            XCTAssertEqual(settings.keyboardMode, identifier)
+            try waitUntil(identifier) { isChecked(mode) }
+        }
+        let devices = GamePortDevice.groups.joined()
+        for port in 0..<2 {
+            let otherDevice = settings.gamePortDevices[1 - port]
+            for device in devices {
+                try choose(try item("Devices", "Game Port \(port)", device.title))
+                XCTAssertEqual(settings.gamePortDevices[port], device.identifier)
+                XCTAssertEqual(settings.gamePortDevices[1 - port], otherDevice)
+            }
+            try waitUntil("port \(port)") { machine.gamePortDevice(at: port) == settings.gamePortDevices[port] }
+        }
+        XCTAssertTrue(settings.isEdited)
+    }
+
     func testPauseAndMemoryState() throws {
         try startMachine()
         let pause = try item("System", "Pause")
@@ -150,8 +179,8 @@ final class MainMenuTests: XCTestCase {
 
     func testFloppyImages() throws {
         try startMachine()
-        let protect = try item("FD1", "Write Protect")
-        let eject = try item("FD1", "Eject")
+        let protect = try item("FDD", "FDD 1", "Write Protect")
+        let eject = try item("FDD", "FDD 1", "Eject")
         for kilobytes in [640, 720, 1232, 1440] {
             for pathExtension in ["d77", "D88", "rdd", "bin"] {
                 let url = directory.appending(path: "\(kilobytes).\(pathExtension)")
@@ -172,28 +201,59 @@ final class MainMenuTests: XCTestCase {
         }
     }
 
+    /// 메뉴의 첫 항목에 표시되는 디스크 이름.
+    private func diskName(_ path: String...) throws -> String {
+        var current = menu!
+        for title in path {
+            current = try XCTUnwrap(current.item(withTitle: title)?.submenu, title)
+        }
+        let item = try XCTUnwrap(current.items.first)
+        XCTAssertFalse(isEnabled(item))
+        return item.title
+    }
+
+    func testFloppyDrivesShareOneMenu() throws {
+        let titles = menu.items.map(\.title)
+        let index = try XCTUnwrap(titles.firstIndex(of: "FDD"))
+        XCTAssertEqual(Array(titles[index - 1...index + 1]), ["CD-ROM", "FDD", "HDD"])
+        XCTAssertFalse(titles.contains("FD0") || titles.contains("FD1"))
+        XCTAssertEqual(try XCTUnwrap(menu.items[index].submenu).items.map(\.title), ["FDD 0", "FDD 1"])
+    }
+
+    /// 정지 중에는 설정에 지정한 디스크를, 실행 중에는 드라이브에 실제로 들어 있는 디스크를 보여 주어야 한다.
+    func testDiskNamesFollowSettingsWhileStopped() throws {
+        let settings = application.settings
+        XCTAssertEqual(try diskName("CD-ROM"), "No Disc")
+        XCTAssertEqual(try diskName("FDD", "FDD 0"), "Empty")
+        settings.cdPath = "/내 폴더/disc.cue"
+        settings.floppyPaths = ["${profiledir}/system.d77", "/내 폴더/user.hdm"]
+        XCTAssertEqual(try diskName("CD-ROM"), "disc.cue")
+        XCTAssertEqual(try diskName("FDD", "FDD 0"), "system.d77")
+        XCTAssertEqual(try diskName("FDD", "FDD 1"), "user.hdm")
+
+        // 테스트용 프로필로 시작하므로 드라이브는 비어 있다.
+        try startMachine()
+        XCTAssertEqual(try diskName("CD-ROM"), "No Disc")
+        XCTAssertEqual(try diskName("FDD", "FDD 1"), "Empty")
+    }
+
     /// 메뉴에서 바꾼 디스크가 메뉴의 첫 항목과 설정에 함께 반영되어야 한다.
     func testDisksFollowMenus() throws {
         try startMachine()
         let settings = application.settings
-        func title(_ menuTitle: String) throws -> String {
-            let item = try XCTUnwrap(menu.item(withTitle: menuTitle)?.submenu?.items.first)
-            XCTAssertFalse(isEnabled(item))
-            return item.title
-        }
         XCTAssertTrue(AppDelegate.floppyExtensions.contains("hdm"))
         for drive in 0..<2 {
-            let name = "FD\(drive)"
-            XCTAssertEqual(try title(name), "Empty")
+            let name = "FDD \(drive)"
+            XCTAssertEqual(try diskName("FDD", name), "Empty")
             let url = directory.appending(path: "사용자 디스크 \(drive).hdm")
             try XCTUnwrap(TownsVirtualMachine.blankFloppyImage(withKilobytes: 1232, pathExtension: "hdm")).write(to: url)
             application.insertFloppy(at: url, drive: drive)
             try waitUntil("inserted") { settings.floppyPaths[drive] == url.path }
             XCTAssertEqual(machine.floppyImageURL(atDrive: drive)?.path, url.path)
-            XCTAssertEqual(try title(name), url.lastPathComponent)
+            XCTAssertEqual(try diskName("FDD", name), url.lastPathComponent)
 
             let isProtected = { drive == 0 ? settings.protectsFloppy0 : settings.protectsFloppy1 }
-            let protect = try item(name, "Write Protect")
+            let protect = try item("FDD", name, "Write Protect")
             try choose(protect)
             XCTAssertTrue(isProtected())
             try waitUntil("protected") { isChecked(protect) }
@@ -201,19 +261,19 @@ final class MainMenuTests: XCTestCase {
             application.insertFloppy(at: url, drive: drive)
             try waitUntil("unprotected") { !isProtected() }
 
-            try choose(try item(name, "Eject"))
+            try choose(try item("FDD", name, "Eject"))
             XCTAssertEqual(settings.floppyPaths[drive], "")
             try waitUntil("ejected") { machine.floppyImageURL(atDrive: drive) == nil }
-            XCTAssertEqual(try title(name), "Empty")
+            XCTAssertEqual(try diskName("FDD", name), "Empty")
         }
 
-        XCTAssertEqual(try title("CD-ROM"), "No Disc")
+        XCTAssertEqual(try diskName("CD-ROM"), "No Disc")
         let discURL = directory.appending(path: "disc.iso")
         try Data(count: 2048 * 300).write(to: discURL)
         application.insertCD(at: discURL)
         try waitUntil("inserted") { settings.cdPath == discURL.path }
         XCTAssertEqual(machine.cdImageURL?.path, discURL.path)
-        XCTAssertEqual(try title("CD-ROM"), "disc.iso")
+        XCTAssertEqual(try diskName("CD-ROM"), "disc.iso")
         try choose(try item("CD-ROM", "Eject"))
         XCTAssertEqual(settings.cdPath, "")
         try waitUntil("ejected") { machine.cdImageURL == nil }
