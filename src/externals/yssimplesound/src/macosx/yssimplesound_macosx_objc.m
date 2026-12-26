@@ -1,12 +1,16 @@
 #import <Cocoa/Cocoa.h>
 #import <AVFoundation/AVFoundation.h>
 #include <stdatomic.h>
+#include <time.h>
 
 
 
 #define PLAYBACK_RATE 44100
 #define PLAYBACK_CHANNELS 2
-#define STREAM_BUFFER_COUNT 4 // 20ms per buffer.  80ms in total.
+#define STREAM_RING_FRAMES 16384 // Must be a power of two.
+#define STREAM_REFILL_FRAMES 1323 // 30ms.  The next 20ms segment is accepted at or below this level, therefore up to 50ms is buffered.
+#define STREAM_IDLE_NANOSEC 500000000ull // The VM stops sending waves when nothing is playing.  A longer interval is not an underrun.
+#define STREAM_UNDERRUN_LOG_INTERVAL_NANOSEC 1000000000ull
 
 /* C structs hold Objective-C objects as void *.
    YSOBJC_TRANSFER takes over an object just made by alloc, YSOBJC_RETAIN keeps an object owned by somebody else,
@@ -61,24 +65,20 @@ static void YsStartEngine(AVAudioEngine *enginePtr)
 	}
 }
 
-/*! Convert signed 16-bit samples to PLAYBACK_RATE.  Number of output samples must be numSamplesIn*PLAYBACK_RATE/samplingRate or less.
+/*! Convert signed 16-bit samples of one output channel to PLAYBACK_RATE.
+	firstSample+numSamplesOut must be numSamplesIn*PLAYBACK_RATE/samplingRate or less.
 */
-static void YsFillPCMBuffer(AVAudioPCMBuffer *PCMBufferPtr,const unsigned char wavByteData[],unsigned int samplingRate,unsigned int numChannels)
+static void YsConvertSamples(float dst[],int64_t stride,int64_t firstSample,int64_t numSamplesOut,unsigned int ch,const unsigned char wavByteData[],unsigned int samplingRate,unsigned int numChannels)
 {
-	const int64_t numSamplesOut=[PCMBufferPtr frameLength];
-	const int64_t stride=[PCMBufferPtr stride];
-	for(unsigned int ch=0; ch<PLAYBACK_CHANNELS; ++ch)
+	const unsigned char *channelSrcPtr=wavByteData+2*ch*(numChannels-1);
+	for(int64_t i=0; i<numSamplesOut; ++i)
 	{
-		const unsigned char *channelSrcPtr=wavByteData+2*ch*(numChannels-1);
-		float *dstPtr=[PCMBufferPtr floatChannelData][ch];
-		for(int64_t i=0; i<numSamplesOut; ++i)
-		{
-			const int64_t srcIdx=(PLAYBACK_RATE==samplingRate ? i : i*samplingRate/PLAYBACK_RATE);
-			const unsigned char *srcPtr=channelSrcPtr+2*numChannels*srcIdx;
-			int data=(srcPtr[1]<<8)|srcPtr[0];
-			data=(data&0x7FFF)-(data&0x8000);
-			dstPtr[i*stride]=(float)data/32768.0f;
-		}
+		const int64_t outIdx=firstSample+i;
+		const int64_t srcIdx=(PLAYBACK_RATE==samplingRate ? outIdx : outIdx*samplingRate/PLAYBACK_RATE);
+		const unsigned char *srcPtr=channelSrcPtr+2*numChannels*srcIdx;
+		int data=(srcPtr[1]<<8)|srcPtr[0];
+		data=(data&0x7FFF)-(data&0x8000);
+		dst[i*stride]=(float)data/32768.0f;
 	}
 }
 
@@ -180,7 +180,10 @@ struct YsAVSound *YsSimpleSound_OSX_CreateSound(struct YsAVAudioEngine *engineIn
     AVAudioPCMBuffer *PCMBufferPtr=[[AVAudioPCMBuffer alloc] initWithPCMFormat:audioFormatPtr frameCapacity:numSamplesOut];
     [PCMBufferPtr setFrameLength:numSamplesOut];
 
-	YsFillPCMBuffer(PCMBufferPtr,wavByteData,samplingRate,numChannels);
+	for(unsigned int ch=0; ch<PLAYBACK_CHANNELS; ++ch)
+	{
+		YsConvertSamples([PCMBufferPtr floatChannelData][ch],[PCMBufferPtr stride],0,numSamplesOut,ch,wavByteData,samplingRate,numChannels);
+	}
 
     AVAudioPlayerNode *playerNodePtr=[[AVAudioPlayerNode alloc] init];
 
@@ -401,15 +404,71 @@ double YsSimpleSound_OSX_GetCurrentPosition(struct YsAVAudioEngine *engineInfoPt
 
 
 
+/*! Single-producer single-consumer ring buffer between the VM thread and the real-time audio thread.
+	The render block retains this object, not the C struct, so that a late callback never touches freed memory.
+
+	Positions only increase.  The VM thread writes writePos and discardUntilPos, and the audio thread writes readPos.
+*/
+@interface YsAVStreamRing : NSObject
+{
+@public
+	float samples[PLAYBACK_CHANNELS][STREAM_RING_FRAMES];
+	_Atomic uint64_t writePos;
+	_Atomic uint64_t discardUntilPos; // Samples before this position are skipped.
+	_Atomic uint64_t readPos;
+	_Atomic uint64_t numMissingFrames; // Frames filled with silence since the last segment.
+}
+@end
+
+@implementation YsAVStreamRing
+@end
+
+/*! Runs in the real-time audio thread.  Must not lock, allocate, or send an Objective-C message.
+*/
+static void YsRenderStream(__unsafe_unretained YsAVStreamRing *ring,BOOL *isSilence,AVAudioFrameCount numFrames,AudioBufferList *output)
+{
+	// discardUntilPos must be read before writePos.  Otherwise it may be ahead of writePos.
+	const uint64_t discardUntilPos=atomic_load_explicit(&ring->discardUntilPos,memory_order_acquire);
+	const uint64_t writePos=atomic_load_explicit(&ring->writePos,memory_order_acquire);
+	uint64_t readPos=atomic_load_explicit(&ring->readPos,memory_order_relaxed);
+	if(readPos<discardUntilPos)
+	{
+		readPos=discardUntilPos;
+	}
+
+	const uint64_t numFramesFilled=writePos-readPos;
+	const uint64_t numFramesCopy=(numFramesFilled<numFrames ? numFramesFilled : numFrames);
+	const uint64_t offset=readPos%STREAM_RING_FRAMES;
+	const uint64_t numFramesToEnd=STREAM_RING_FRAMES-offset;
+	const uint64_t numFrames1=(numFramesCopy<numFramesToEnd ? numFramesCopy : numFramesToEnd);
+	for(UInt32 ch=0; ch<output->mNumberBuffers && ch<PLAYBACK_CHANNELS; ++ch)
+	{
+		float *dst=(float *)output->mBuffers[ch].mData;
+		memcpy(dst,ring->samples[ch]+offset,numFrames1*sizeof(float));
+		memcpy(dst+numFrames1,ring->samples[ch],(numFramesCopy-numFrames1)*sizeof(float));
+		memset(dst+numFramesCopy,0,(numFrames-numFramesCopy)*sizeof(float));
+	}
+	atomic_store_explicit(&ring->readPos,readPos+numFramesCopy,memory_order_release);
+
+	if(numFramesCopy<numFrames)
+	{
+		atomic_fetch_add_explicit(&ring->numMissingFrames,numFrames-numFramesCopy,memory_order_relaxed);
+	}
+	*isSilence=(0==numFramesCopy);
+}
+
 struct YsAVAudioStreamPlayer
 {
-	int nextBufferIndex;
-	int isStreaming;
-	void *numBuffersFilledPtr; // YsAVCounter.  Incremented in the VM thread, decremented in the audio completion handler.
-
+	void *ringPtr; // YsAVStreamRing
 	void *enginePtr;
-	void *playerNodePtr;
-	void *PCMBufferPtr[STREAM_BUFFER_COUNT];
+	void *sourceNodePtr;
+
+	// Underrun log.  Used only in the VM thread.
+	uint64_t lastSegmentTime; // 0 if there is no preceding segment.
+	uint64_t lastLogTime;
+	unsigned int numUnderruns;
+	uint64_t numMissingFrames;
+	uint64_t maxSegmentInterval;
 };
 
 extern struct YsAVAudioStreamPlayer *YsSimpleSound_OSX_CreateStreamPlayer(struct YsAVAudioEngine *engineInfoPtr);
@@ -421,71 +480,98 @@ extern int YsSimpleSound_OSX_StreamPlayerReadyToAcceptNextSegment(struct YsAVAud
 extern int YsSimpleSound_OSX_AddNextStreamingSegment(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer,long long int sizeInBytes,const unsigned char wavByteData[],unsigned int samplingRate,unsigned int numChannels);
 
 
-/*! Stop the player and discard scheduled buffers.
+/*! Discard samples that are not played yet.
 */
 static void YsResetStreamPlayer(struct YsAVAudioStreamPlayer *streamPlayer)
 {
-	// Apparently stop method also invokes the completionHandler, which may come late.  Let it decrement the old counter.
-	YSOBJC_RELEASE(streamPlayer->numBuffersFilledPtr);
-	streamPlayer->numBuffersFilledPtr=YSOBJC_TRANSFER([[YsAVCounter alloc] init]);
-	[YSOBJC_GET(AVAudioPlayerNode *,streamPlayer->playerNodePtr) stop];
+	YsAVStreamRing *ring=YSOBJC_GET(YsAVStreamRing *,streamPlayer->ringPtr);
+	atomic_store_explicit(&ring->discardUntilPos,atomic_load_explicit(&ring->writePos,memory_order_relaxed),memory_order_release);
+	streamPlayer->lastSegmentTime=0;
+}
+
+static bool YsStreamRingAcceptsSegment(__unsafe_unretained YsAVStreamRing *ring)
+{
+	const uint64_t writePos=atomic_load_explicit(&ring->writePos,memory_order_relaxed);
+	const uint64_t discardUntilPos=atomic_load_explicit(&ring->discardUntilPos,memory_order_relaxed);
+	const uint64_t readPos=atomic_load_explicit(&ring->readPos,memory_order_acquire);
+	// The audio thread may be still copying discarded samples.  They must not be overwritten until readPos moves.
+	return writePos-(readPos<discardUntilPos ? discardUntilPos : readPos)<=STREAM_REFILL_FRAMES &&
+	       writePos-readPos<=STREAM_RING_FRAMES/2;
+}
+
+/*! Log underruns at most once in a second.
+	If the interval between waves is much longer than 20ms, the VM thread was late.  Otherwise the audio side was.
+*/
+static void YsLogUnderrun(struct YsAVAudioStreamPlayer *streamPlayer)
+{
+	YsAVStreamRing *ring=YSOBJC_GET(YsAVStreamRing *,streamPlayer->ringPtr);
+	const uint64_t now=clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+	const uint64_t numMissingFrames=atomic_exchange_explicit(&ring->numMissingFrames,0,memory_order_relaxed);
+	const uint64_t interval=now-streamPlayer->lastSegmentTime;
+	if(0!=numMissingFrames && 0!=streamPlayer->lastSegmentTime && interval<STREAM_IDLE_NANOSEC)
+	{
+		++streamPlayer->numUnderruns;
+		streamPlayer->numMissingFrames+=numMissingFrames;
+		if(streamPlayer->maxSegmentInterval<interval)
+		{
+			streamPlayer->maxSegmentInterval=interval;
+		}
+	}
+	streamPlayer->lastSegmentTime=now;
+
+	if(0!=streamPlayer->numUnderruns && STREAM_UNDERRUN_LOG_INTERVAL_NANOSEC<=now-streamPlayer->lastLogTime)
+	{
+		NSLog(@"FM/PCM/CD-DA underrun: %u time(s), %.1fms of silence, %.1fms max wave interval",
+		      streamPlayer->numUnderruns,
+		      (double)streamPlayer->numMissingFrames*1000.0/PLAYBACK_RATE,
+		      (double)streamPlayer->maxSegmentInterval/1000000.0);
+		streamPlayer->lastLogTime=now;
+		streamPlayer->numUnderruns=0;
+		streamPlayer->numMissingFrames=0;
+		streamPlayer->maxSegmentInterval=0;
+	}
 }
 
 struct YsAVAudioStreamPlayer *YsSimpleSound_OSX_CreateStreamPlayer(struct YsAVAudioEngine *engineInfoPtr)
 {
 	AVAudioEngine *enginePtr=YSOBJC_GET(AVAudioEngine *,engineInfoPtr->enginePtr);
-	AVAudioPlayerNode *playerNodePtr=[[AVAudioPlayerNode alloc] init];
-	[enginePtr attachNode:playerNodePtr];
-	[enginePtr connect:playerNodePtr
-					to:YSOBJC_GET(AVAudioMixerNode *,engineInfoPtr->mixerNodePtr)
-				format:YSOBJC_GET(AVAudioFormat *,engineInfoPtr->primaryAudioFormatPtr)];
+	AVAudioFormat *audioFormatPtr=YSOBJC_GET(AVAudioFormat *,engineInfoPtr->primaryAudioFormatPtr);
+	YsAVStreamRing *ring=[[YsAVStreamRing alloc] init];
+	AVAudioSourceNode *sourceNodePtr=[[AVAudioSourceNode alloc] initWithFormat:audioFormatPtr renderBlock:^OSStatus(BOOL *isSilence,const AudioTimeStamp *timestamp,AVAudioFrameCount numFrames,AudioBufferList *output){
+		YsRenderStream(ring,isSilence,numFrames,output);
+		return noErr;
+	}];
+	[enginePtr attachNode:sourceNodePtr];
+	[enginePtr connect:sourceNodePtr to:YSOBJC_GET(AVAudioMixerNode *,engineInfoPtr->mixerNodePtr) format:audioFormatPtr];
 
 	struct YsAVAudioStreamPlayer *streamPlayer=(struct YsAVAudioStreamPlayer *)calloc(1,sizeof(struct YsAVAudioStreamPlayer));
-	streamPlayer->numBuffersFilledPtr=YSOBJC_TRANSFER([[YsAVCounter alloc] init]);
+	streamPlayer->ringPtr=YSOBJC_TRANSFER(ring);
 	streamPlayer->enginePtr=YSOBJC_RETAIN(enginePtr); // May be deleted after YsAVAudioEngine.
-	streamPlayer->playerNodePtr=YSOBJC_TRANSFER(playerNodePtr);
+	streamPlayer->sourceNodePtr=YSOBJC_TRANSFER(sourceNodePtr);
 	return streamPlayer;
 }
 
 void YsSimpleSound_OSX_DeleteStreamPlayer(struct YsAVAudioStreamPlayer *streamPlayer)
 {
-	AVAudioPlayerNode *playerNodePtr=YSOBJC_GET(AVAudioPlayerNode *,streamPlayer->playerNodePtr);
-	[playerNodePtr stop];
-	[YSOBJC_GET(AVAudioEngine *,streamPlayer->enginePtr) detachNode:playerNodePtr];
+	[YSOBJC_GET(AVAudioEngine *,streamPlayer->enginePtr) detachNode:YSOBJC_GET(AVAudioSourceNode *,streamPlayer->sourceNodePtr)];
 
-	for(int i=0; i<STREAM_BUFFER_COUNT; ++i)
-	{
-		if(NULL!=streamPlayer->PCMBufferPtr[i])
-		{
-			YSOBJC_RELEASE(streamPlayer->PCMBufferPtr[i]);
-		}
-	}
-	YSOBJC_RELEASE(streamPlayer->numBuffersFilledPtr);
-	YSOBJC_RELEASE(streamPlayer->playerNodePtr);
+	YSOBJC_RELEASE(streamPlayer->sourceNodePtr);
+	YSOBJC_RELEASE(streamPlayer->ringPtr);
 	YSOBJC_RELEASE(streamPlayer->enginePtr);
 	free(streamPlayer);
 }
 
+/*! The source node plays whatever is in the ring buffer while the engine is running.  Nothing needs to be started.
+*/
 int YsSimpleSound_OSX_StartStreaming(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer)
 {
-	if(NULL!=streamPlayer)
-	{
-		streamPlayer->isStreaming=1;
-		// play throws an exception if the engine is not running.  It will start when an output device becomes available.
-		if(YES==[YSOBJC_GET(AVAudioEngine *,engineInfoPtr->enginePtr) isRunning])
-		{
-			[YSOBJC_GET(AVAudioPlayerNode *,streamPlayer->playerNodePtr) play];
-		}
-		return 1;
-	}
-	return 0;
+	return NULL!=streamPlayer;
 }
 
 void YsSimpleSound_OSX_StopStreaming(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer)
 {
 	if(NULL!=streamPlayer)
 	{
-		streamPlayer->isStreaming=0;
 		YsResetStreamPlayer(streamPlayer);
 	}
 }
@@ -500,18 +586,10 @@ int YsSimpleSound_OSX_StreamPlayerReadyToAcceptNextSegment(struct YsAVAudioEngin
 		{
 			YsStartEngine(enginePtr);
 		}
-		if(0!=streamPlayer->isStreaming)
-		{
-			YsSimpleSound_OSX_StartStreaming(engineInfoPtr,streamPlayer);
-		}
 	}
 
 	// The VM makes the next wave as soon as it is accepted.  If the engine is not running, nothing should be accepted or the VM runs ahead.
-	if(atomic_load(&YSOBJC_GET(YsAVCounter *,streamPlayer->numBuffersFilledPtr)->value)<STREAM_BUFFER_COUNT && YES==[enginePtr isRunning])
-	{
-		return 1;
-	}
-	return 0;
+	return YsStreamRingAcceptsSegment(YSOBJC_GET(YsAVStreamRing *,streamPlayer->ringPtr)) && YES==[enginePtr isRunning];
 }
 
 int YsSimpleSound_OSX_AddNextStreamingSegment(struct YsAVAudioEngine *engineInfoPtr,struct YsAVAudioStreamPlayer *streamPlayer,long long int sizeInBytes,const unsigned char wavByteData[],unsigned int samplingRate,unsigned int numChannels)
@@ -521,31 +599,23 @@ int YsSimpleSound_OSX_AddNextStreamingSegment(struct YsAVAudioEngine *engineInfo
 		return 0;
 	}
 
-	YsAVCounter *numBuffersFilledPtr=YSOBJC_GET(YsAVCounter *,streamPlayer->numBuffersFilledPtr);
+	YsAVStreamRing *ring=YSOBJC_GET(YsAVStreamRing *,streamPlayer->ringPtr);
 	const int64_t numSamplesOut=(sizeInBytes/2)/numChannels*PLAYBACK_RATE/samplingRate;
-	if(STREAM_BUFFER_COUNT<=atomic_load(&numBuffersFilledPtr->value) || 0==numSamplesOut)
+	if(numSamplesOut<=0 || STREAM_RING_FRAMES/2<numSamplesOut || true!=YsStreamRingAcceptsSegment(ring))
 	{
 		return 0;
 	}
 
-	void **slotPtr=&streamPlayer->PCMBufferPtr[streamPlayer->nextBufferIndex];
-	if(NULL==*slotPtr || [YSOBJC_GET(AVAudioPCMBuffer *,*slotPtr) frameCapacity]<numSamplesOut)
+	const uint64_t writePos=atomic_load_explicit(&ring->writePos,memory_order_relaxed);
+	const int64_t offset=writePos%STREAM_RING_FRAMES;
+	const int64_t numSamplesToEnd=STREAM_RING_FRAMES-offset;
+	const int64_t numSamples1=(numSamplesOut<numSamplesToEnd ? numSamplesOut : numSamplesToEnd);
+	for(unsigned int ch=0; ch<PLAYBACK_CHANNELS; ++ch)
 	{
-		if(NULL!=*slotPtr)
-		{
-			YSOBJC_RELEASE(*slotPtr);
-		}
-		*slotPtr=YSOBJC_TRANSFER([[AVAudioPCMBuffer alloc] initWithPCMFormat:YSOBJC_GET(AVAudioFormat *,engineInfoPtr->primaryAudioFormatPtr) frameCapacity:(AVAudioFrameCount)numSamplesOut]);
+		YsConvertSamples(ring->samples[ch]+offset,1,0,numSamples1,ch,wavByteData,samplingRate,numChannels);
+		YsConvertSamples(ring->samples[ch],1,numSamples1,numSamplesOut-numSamples1,ch,wavByteData,samplingRate,numChannels);
 	}
-	streamPlayer->nextBufferIndex=(streamPlayer->nextBufferIndex+1)%STREAM_BUFFER_COUNT;
-
-	AVAudioPCMBuffer *PCMBufferPtr=YSOBJC_GET(AVAudioPCMBuffer *,*slotPtr);
-	[PCMBufferPtr setFrameLength:(AVAudioFrameCount)numSamplesOut];
-	YsFillPCMBuffer(PCMBufferPtr,wavByteData,samplingRate,numChannels);
-
-	atomic_fetch_add(&numBuffersFilledPtr->value,1);
-	[YSOBJC_GET(AVAudioPlayerNode *,streamPlayer->playerNodePtr) scheduleBuffer:PCMBufferPtr completionCallbackType:AVAudioPlayerNodeCompletionDataConsumed completionHandler:^(AVAudioPlayerNodeCompletionCallbackType callbackType){
-		atomic_fetch_sub(&numBuffersFilledPtr->value,1);
-	}];
+	atomic_store_explicit(&ring->writePos,writePos+numSamplesOut,memory_order_release);
+	YsLogUnderrun(streamPlayer);
 	return 1;
 }

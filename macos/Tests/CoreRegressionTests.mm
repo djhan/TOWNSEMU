@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 
 // 코어 헤더의 경고는 앱 코드 빌드에서 제외한다.
 #pragma clang diagnostic push
@@ -23,6 +24,7 @@ YsAVAudioEngine *YsSimpleSound_OSX_CreateAudioEngine(void);
 void YsSimpleSound_OSX_DeleteAudioEngine(YsAVAudioEngine *engine);
 YsAVAudioStreamPlayer *YsSimpleSound_OSX_CreateStreamPlayer(YsAVAudioEngine *engine);
 void YsSimpleSound_OSX_DeleteStreamPlayer(YsAVAudioStreamPlayer *player);
+void YsSimpleSound_OSX_StopStreaming(YsAVAudioEngine *engine, YsAVAudioStreamPlayer *player);
 int YsSimpleSound_OSX_StartStreaming(YsAVAudioEngine *engine, YsAVAudioStreamPlayer *player);
 int YsSimpleSound_OSX_StreamPlayerReadyToAcceptNextSegment(YsAVAudioEngine *engine, YsAVAudioStreamPlayer *player);
 int YsSimpleSound_OSX_AddNextStreamingSegment(YsAVAudioEngine *engine, YsAVAudioStreamPlayer *player, long long int size,
@@ -209,7 +211,7 @@ static AVAudioEngine *audioEngine(YsAVAudioEngine *engine) {
 	XCTAssertEqual(disc.fName, [self pathForName:@"disc.cue"]);
 }
 
-/// 스트리밍을 여러 번 시작하고 멈춰도, 늦게 도착한 완료 알림 때문에 버퍼 수가 어긋나지 않아야 한다.
+/// 스트리밍을 여러 번 시작하고 멈춰도, 버퍼에 남은 양이 어긋나지 않아야 한다.
 - (void)testStreamingRestartsRepeatedly {
 	const std::vector<unsigned char> silence(882 * 4);
 	for (int session = 0; session < 3; ++session) {
@@ -218,7 +220,7 @@ static AVAudioEngine *audioEngine(YsAVAudioEngine *engine) {
 		player.Start();
 		for (int round = 0; round < 5; ++round) {
 			player.StartStreaming(stream);
-			// 버퍼 네 개를 채운 뒤에는 재생한 만큼만 더 받는다. 300ms 에는 20ms 버퍼 15개와 여유분이 들어간다.
+			// 버퍼(50ms)를 채운 뒤에는 재생한 만큼만 더 받는다. 300ms 에는 20ms 버퍼 15개와 여유분이 들어간다.
 			int acceptedCount = 0;
 			auto deadline = CFAbsoluteTimeGetCurrent() + 0.3;
 			while (CFAbsoluteTimeGetCurrent() < deadline) {
@@ -243,6 +245,71 @@ static AVAudioEngine *audioEngine(YsAVAudioEngine *engine) {
 	}
 }
 
+/// 링 버퍼의 끝을 여러 번 넘어도 보낸 샘플이 빠짐없이 순서대로 나오고, 멈추면 남은 소리를 버려야 한다.
+- (void)testStreamingOutputIsContinuous {
+	auto *engine = YsSimpleSound_OSX_CreateAudioEngine();
+	AVAudioEngine *avEngine = audioEngine(engine);
+	// 출력 장치 없이도 결과를 정확히 비교하도록 직접 렌더링한다.
+	[avEngine stop];
+	AVAudioFormat *format = [[AVAudioFormat alloc] initStandardFormatWithSampleRate:44100 channels:2];
+	NSError *error = nil;
+	XCTAssertTrue([avEngine enableManualRenderingMode:AVAudioEngineManualRenderingModeOffline format:format
+									maximumFrameCount:512 error:&error], @"%@", error);
+	auto *player = YsSimpleSound_OSX_CreateStreamPlayer(engine);
+	XCTAssertTrue([avEngine startAndReturnError:&error], @"%@", error);
+
+	AVAudioPCMBuffer *output = [[AVAudioPCMBuffer alloc] initWithPCMFormat:format frameCapacity:512];
+	int written = 0, read = 0, mismatchCount = 0;
+	auto fill = [&] {
+		while (YsSimpleSound_OSX_StreamPlayerReadyToAcceptNextSegment(engine, player)) {
+			std::vector<unsigned char> wave;
+			for (int i = 0; i < 882; ++i, ++written) {
+				const int left = written % 30000 + 1, right = -left;
+				for (int value : {left, right}) {
+					wave.push_back(value & 0xff);
+					wave.push_back((value >> 8) & 0xff);
+				}
+			}
+			XCTAssertEqual(YsSimpleSound_OSX_AddNextStreamingSegment(engine, player, wave.size(), wave.data(), 44100, 2), 1);
+		}
+	};
+	auto render = [&] {
+		XCTAssertEqual([avEngine renderOffline:512 toBuffer:output error:nil], AVAudioEngineManualRenderingStatusSuccess);
+	};
+	for (int cycle = 0; cycle < 200; ++cycle) {
+		fill();
+		// 지연이 50ms 를 넘지 않아야 한다.
+		XCTAssertLessThanOrEqual(written - read, 2205);
+		render();
+		for (int i = 0; i < 512; ++i, ++read) {
+			const float expected = (read % 30000 + 1) / 32768.0f;
+			mismatchCount += std::fabs(output.floatChannelData[0][i] - expected) > 1e-5f;
+			mismatchCount += std::fabs(output.floatChannelData[1][i] + expected) > 1e-5f;
+		}
+	}
+	XCTAssertEqual(mismatchCount, 0);
+
+	// 오디오 스레드가 읽지 않는 동안 멈추기를 되풀이해도 읽는 중일 수 있는 영역을 덮어쓰지 않아야 한다.
+	int acceptedCount = 0;
+	const std::vector<unsigned char> silence(882 * 4);
+	for (int round = 0; round < 100; ++round) {
+		if (YsSimpleSound_OSX_StreamPlayerReadyToAcceptNextSegment(engine, player)) {
+			acceptedCount += YsSimpleSound_OSX_AddNextStreamingSegment(engine, player, silence.size(), silence.data(), 44100, 2);
+		}
+		YsSimpleSound_OSX_StopStreaming(engine, player);
+	}
+	XCTAssertLessThan(acceptedCount * 882, 16384);
+	render();
+	XCTAssertEqual(output.floatChannelData[0][0], 0);
+	read = written;
+	fill();
+	render();
+	XCTAssertEqualWithAccuracy(output.floatChannelData[0][0], (read % 30000 + 1) / 32768.0f, 1e-5f);
+
+	YsSimpleSound_OSX_DeleteAudioEngine(engine);
+	YsSimpleSound_OSX_DeleteStreamPlayer(player);
+}
+
 /// 출력 장치가 바뀌어 엔진이 멈추면 다시 시작하고, 지우면 엔진이 남지 않아야 한다.
 - (void)testAudioEngineRestartsAndIsReleased {
 	__weak AVAudioEngine *weakEngine = nil;
@@ -263,11 +330,11 @@ static AVAudioEngine *audioEngine(YsAVAudioEngine *engine) {
 		};
 		// 출력 장치가 없는 환경에서는 해제만 확인한다.
 		if (audioEngine(engine).isRunning) {
-			XCTAssertGreaterThanOrEqual(fill(), 4);
+			XCTAssertGreaterThanOrEqual(fill(), 2);
 			[audioEngine(engine) stop];
 			[NSNotificationCenter.defaultCenter postNotificationName:AVAudioEngineConfigurationChangeNotification
 															  object:audioEngine(engine)];
-			XCTAssertGreaterThanOrEqual(fill(), 4);
+			XCTAssertGreaterThanOrEqual(fill(), 2);
 			XCTAssertTrue(audioEngine(engine).isRunning);
 			usleep(200000);
 			XCTAssertGreaterThan(fill(), 0);
