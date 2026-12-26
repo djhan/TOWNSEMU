@@ -21,10 +21,50 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 #include <thread>
 #include <mutex>
 #include <memory>
+#include <string>
+#include <cstdint>
 
 #include "towns.h"
 #include "outside_world.h"
 #include "render.h"
+
+/*! Finds where the VM thread was blocked when one iteration of the main loop, which normally takes about 1ms, takes too long.
+    All times are in nanoseconds.
+*/
+class TownsStallLog
+{
+public:
+	enum
+	{
+		PHASE_RUN,     // CPU emulation, scheduled tasks such as CD-ROM and disk access, and passing VRAM to the renderer.
+		PHASE_SOUND,
+		PHASE_DEVICE,  // Exchange of input and status with the window, and device polling.
+		PHASE_SAVE,    // Saving modified disk images.
+		PHASE_COMMAND, // Commands from the UI, such as inserting a disk or loading a state.  Includes waiting for uiLock.
+		PHASE_WAIT,    // Waiting for the real time.  Sound is also processed while waiting.
+		NUM_PHASES
+	};
+	static constexpr int64_t STALL_THRESHOLD=30000000; // Sound buffer of macOS has 30ms or more when the next wave is made.
+	static constexpr int64_t LOG_INTERVAL=1000000000;
+
+	void Begin(int64_t now,int64_t threadCPUTime);
+	void EndPhase(unsigned int phase,int64_t now);
+	/*! Returns a message to print, or an empty string if there is nothing to print.  Returns a message at most once in a second.
+	    If threadCPUTime is much shorter than the stall, the thread was waiting or was not scheduled.
+	*/
+	std::string End(int64_t now,int64_t threadCPUTime);
+
+private:
+	struct Iteration
+	{
+		int64_t total=0,threadCPUTime=0;
+		int64_t phase[NUM_PHASES]={};
+	};
+	int64_t beginTime=0,phaseBeginTime=0,beginThreadCPUTime=0;
+	int64_t lastLogTime=-LOG_INTERVAL;
+	unsigned int numStalls=0;
+	Iteration current,worst;
+};
 
 class TownsThread
 {
@@ -42,6 +82,8 @@ private:
 		RENDER_TIMING_AVOID_FIRST1MS_OF_VERTICAL,
 	};
 	unsigned int renderTiming=RENDER_TIMING_OUTSIDE_VSYNC;
+
+	TownsStallLog stallLog;
 
 public:
 	enum

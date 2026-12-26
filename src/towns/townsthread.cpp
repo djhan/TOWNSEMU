@@ -15,8 +15,74 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 #include <iostream>
 #include <chrono>
 #include <memory>
+#include <cstdio>
+#include <ctime>
 
 #include "townsthread.h"
+
+
+static int64_t GetSteadyTime(void)
+{
+	return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+/*! Time that the calling thread actually ran.  Always zero if the platform does not support it.
+*/
+static int64_t GetThreadCPUTime(void)
+{
+#ifdef CLOCK_THREAD_CPUTIME_ID
+	struct timespec t;
+	if(0==clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t))
+	{
+		return (int64_t)t.tv_sec*1000000000+t.tv_nsec;
+	}
+#endif
+	return 0;
+}
+
+void TownsStallLog::Begin(int64_t now,int64_t threadCPUTime)
+{
+	current=Iteration();
+	beginTime=now;
+	phaseBeginTime=now;
+	beginThreadCPUTime=threadCPUTime;
+}
+
+void TownsStallLog::EndPhase(unsigned int phase,int64_t now)
+{
+	current.phase[phase]+=now-phaseBeginTime;
+	phaseBeginTime=now;
+}
+
+std::string TownsStallLog::End(int64_t now,int64_t threadCPUTime)
+{
+	current.total=now-beginTime;
+	current.threadCPUTime=threadCPUTime-beginThreadCPUTime;
+	if(STALL_THRESHOLD<=current.total)
+	{
+		++numStalls;
+		if(worst.total<current.total)
+		{
+			worst=current;
+		}
+	}
+	if(0==numStalls || now-lastLogTime<LOG_INTERVAL)
+	{
+		return "";
+	}
+
+	auto ms=[](int64_t t){return (double)t/1000000.0;};
+	char str[256];
+	snprintf(str,sizeof(str),
+	    "VM stall: %u time(s), worst %.1fms (thread CPU time %.1fms) run %.1f, sound %.1f, device %.1f, save %.1f, command %.1f, wait %.1f",
+	    numStalls,ms(worst.total),ms(worst.threadCPUTime),
+	    ms(worst.phase[PHASE_RUN]),ms(worst.phase[PHASE_SOUND]),ms(worst.phase[PHASE_DEVICE]),
+	    ms(worst.phase[PHASE_SAVE]),ms(worst.phase[PHASE_COMMAND]),ms(worst.phase[PHASE_WAIT]));
+	lastLogTime=now;
+	numStalls=0;
+	worst=Iteration();
+	return str;
+}
 
 
 TownsThread::TownsThread(void)
@@ -83,6 +149,7 @@ void TownsThread::VMMainLoopTemplate(
 	bool terminate=false;
 	for(;true!=terminate;)
 	{
+		stallLog.Begin(GetSteadyTime(),GetThreadCPUTime());
 		auto realTime0=std::chrono::high_resolution_clock::now();
 		auto townsTime0=townsPtr->state.townsTime;
 
@@ -224,7 +291,9 @@ void TownsThread::VMMainLoopTemplate(
 					CheckRenderingTimer(*townsPtr,*window,outside_world->ImageNeedsFlip());
 				}
 			}
+			stallLog.EndPhase(TownsStallLog::PHASE_RUN,GetSteadyTime());
 			townsPtr->ProcessSound(outside_world);
+			stallLog.EndPhase(TownsStallLog::PHASE_SOUND,GetSteadyTime());
 			townsPtr->cdrom.UpdateCDDAState(townsPtr->state.townsTime);
 
 			outside_world->ProcessAppSpecific(*townsPtr);
@@ -292,6 +361,7 @@ void TownsThread::VMMainLoopTemplate(
 				runMode=RUNMODE_PAUSE;
 			}
 		}
+		stallLog.EndPhase(TownsStallLog::PHASE_DEVICE,GetSteadyTime());
 		if(townsPtr->state.nextSecondInTownsTime<=townsPtr->state.townsTime)
 		{
 			townsPtr->state.nextSecondInTownsTime+=PER_SECOND;
@@ -317,15 +387,26 @@ void TownsThread::VMMainLoopTemplate(
 			}
 		}
 
+		stallLog.EndPhase(TownsStallLog::PHASE_SAVE,GetSteadyTime());
 		uiThread->uiLock.lock();
 		uiThread->ExecCommandQueue(*this,*townsPtr,outside_world,sound);
 		uiThread->uiLock.unlock();
+		stallLog.EndPhase(TownsStallLog::PHASE_COMMAND,GetSteadyTime());
 		if(true==townsPtr->var.justLoadedState)
 		{
 		}
 		else if(true==clockTicking)
 		{
 			AdjustRealTime(townsPtr,townsPtr->state.townsTime-townsTime0,realTime0,outside_world);
+			stallLog.EndPhase(TownsStallLog::PHASE_WAIT,GetSteadyTime());
+		}
+		if(true==clockTicking) // It is normal to take long while paused.
+		{
+			auto message=stallLog.End(GetSteadyTime(),GetThreadCPUTime());
+			if(""!=message)
+			{
+				std::cout << message << std::endl;
+			}
 		}
 	}
 

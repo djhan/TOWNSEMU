@@ -9,6 +9,7 @@
 #include "diskimg.h"
 #include "fssimplewindow_connection.h"
 #include "towns.h"
+#include "townsthread.h"
 #include "yssimplesound.h"
 #pragma clang diagnostic pop
 
@@ -347,6 +348,29 @@ static AVAudioEngine *audioEngine(YsAVAudioEngine *engine) {
 		usleep(10000);
 	}
 	XCTAssertNil(weakEngine);
+}
+
+/// VM 루프가 오래 멈췄을 때만, 가장 길었던 멈춤의 위치를 1초에 한 번까지 알려야 한다.
+- (void)testStallLogReportsWorstStall {
+	const int64_t ms = 1000000;
+	TownsStallLog log;
+	auto iterate = [&](int64_t begin, int64_t run, int64_t command, int64_t cpu) {
+		log.Begin(begin * ms, 5 * ms);
+		log.EndPhase(TownsStallLog::PHASE_RUN, (begin + run) * ms);
+		log.EndPhase(TownsStallLog::PHASE_COMMAND, (begin + run + command) * ms);
+		return log.End((begin + run + command) * ms, (5 + cpu) * ms);
+	};
+	XCTAssertEqual(iterate(0, 1, 28, 1), "");
+	XCTAssertEqual(iterate(100, 1, 600, 2),
+				   "VM stall: 1 time(s), worst 601.0ms (thread CPU time 2.0ms) "
+				   "run 1.0, sound 0.0, device 0.0, save 0.0, command 600.0, wait 0.0");
+	// 1초가 지나기 전의 멈춤은 모아 두었다가 함께 알린다.
+	XCTAssertEqual(iterate(800, 50, 0, 50), "");
+	XCTAssertEqual(iterate(900, 40, 0, 3), "");
+	XCTAssertEqual(iterate(1800, 1, 0, 1),
+				   "VM stall: 2 time(s), worst 50.0ms (thread CPU time 50.0ms) "
+				   "run 50.0, sound 0.0, device 0.0, save 0.0, command 0.0, wait 0.0");
+	XCTAssertEqual(iterate(3000, 1, 0, 1), "");
 }
 
 @end
